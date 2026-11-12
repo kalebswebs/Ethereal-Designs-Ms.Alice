@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethereal Designs | Burundian & Rwandan traditional attire</title>
+<meta name="description" content="Shop, rent and design traditional Burundian and Rwandan attire. Book a consultation or an outfit rental with Ethereal Designs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="#top">Ethereal Designs</a>
+ <nav aria-label="Main"><a href="#shop">Shop</a><a href="#services">Services</a><a href="#rent">Rentals</a><a href="#book">Book</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+ <div>
+  <h1>Your colors. Your culture. Your moment.</h1>
+  <p>Traditional Burundian and Rwandan attire to shop, rent and design, plus styling for the bride, the groom and the whole entourage.</p>
+  <div class="btns"><a class="btn gold" href="#shop">Shop the collection</a><a class="btn ghost" href="#book">Book with me</a></div>
+ </div>
+ <div class="pattern" role="img" aria-label="Geometric pattern inspired by traditional Imigongo art"></div>
+</div></div>
+<div class="marquee" aria-hidden="true"><div><span>Color palette curation</span><span>✦</span><span>Traditional outfit design</span><span>✦</span><span>In-person dressing</span><span>✦</span><span>Rwandan and Burundian attire</span><span>✦</span><span>Outfit rentals</span><span>✦</span><span>Color palette curation</span><span>✦</span><span>Traditional outfit design</span><span>✦</span><span>In-person dressing</span><span>✦</span><span>Rwandan and Burundian attire</span><span>✦</span><span>Outfit rentals</span><span>✦</span></div></div>
+<div class="zig" aria-hidden="true" style="background-color:var(--gold)"></div>
+
+<section id="shop"><div class="wrap">
+ <h2>The shop</h2>
+ <p class="lead">Pieces available now. Checkout is secure, and you can add your shipping address and pay for shipping at the payment step.</p>
+ <div class="grid" id="products"></div>
+</div></section>
+
+<section id="services" class="alt"><div class="wrap">
+ <h2>Services</h2>
+ <p class="lead">Beyond creating and curating traditional looks, I help bring your whole vision together, from choosing colors to designing your outfit to making sure everyone is styled on the day.</p>
+ <div class="grid">
+  <div class="card"><h3>Color palette curation</h3><p>Stuck between colors? I build a cohesive color story for your wedding, traditional ceremony or event that guides your bridal party, décor and attire.</p></div>
+  <div class="card"><h3>Outfit design and creative direction</h3><p>For Burundian and Rwandan traditional attire: silhouette, fabric combinations, beadwork, draping and detailing. For brides, grooms, bridal parties, sisters of the bride, family and guests.</p></div>
+  <div class="card"><h3>In-person dressing and styling</h3><p>On the big day I style your Imvutano or Mushanana, adjust drapes and accessories, and make sure you and your entourage look polished.</p></div>
+ </div>
+</div></section>
+
+<section id="rent"><div class="wrap">
+ <h2>Outfit rentals</h2>
+ <p class="lead">Rent traditional outfits for the groom and groomsmen. Choose your dates in the rental calendar below.</p>
+ <table>
+  <tr><th>Style</th><th>Groomsmen</th><th>Groom / best man</th></tr>
+  <tr><td>Rwandan</td><td>$65</td><td>$70</td></tr>
+  <tr><td>Burundian</td><td>$75</td><td>$80</td></tr>
+ </table>
+</div></section>
+
+<section id="book" class="alt"><div class="wrap">
+ <h2>Book with me</h2>
+ <p class="lead">Two separate calendars: one for consultations, one for outfit rentals.</p>
+ <div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-t="consult">Consultation ($50)</button>
+  <button class="tab" role="tab" aria-selected="false" data-t="rental">Outfit rental</button>
+ </div>
+
+ <div class="book" id="p-consult">
+  <div class="cal" id="cal-consult"></div>
+  <form id="f-consult">
+   <label>Time</label><div class="slots" id="slots-consult"></div>
+   <label for="c-type">What do you need help with?</label>
+   <select id="c-type"><option>Color palette</option><option>Outfit design</option><option>Dressing and styling</option><option>Not sure yet</option></select>
+   <label for="c-name">Full name</label><input id="c-name" required autocomplete="name">
+   <label for="c-email">Email</label><input id="c-email" type="email" required autocomplete="email">
+   <label for="c-notes">Event date and ideas</label><textarea id="c-notes" rows="3"></textarea>
+   <div class="summary" id="s-consult">Pick a date and time to continue.</div>
+   <button class="btn" type="submit">Request and pay $50</button>
+   <p class="note">Your request is sent to me first, then you pay the consultation fee securely online.</p>
+  </form>
+ </div>
+
+ <div class="book" id="p-rental" hidden>
+  <div class="cal" id="cal-rental"></div>
+  <form id="f-rental">
+   <label for="r-style">Style</label>
+   <select id="r-style"><option value="Rwandan">Rwandan</option><option value="Burundian">Burundian</option></select>
+   <label for="r-role">Who is it for?</label>
+   <select id="r-role"><option value="g">Groomsman</option><option value="b">Groom / best man</option></select>
+   <label for="r-qty">How many outfits?</label><input id="r-qty" type="number" min="1" value="1">
+   <label for="r-name">Full name</label><input id="r-name" required autocomplete="name">
+   <label for="r-email">Email</label><input id="r-email" type="email" required autocomplete="email">
+   <div class="summary" id="s-rental">Pick your event date to continue.</div>
+   <button class="btn" type="submit">Request rental</button>
+   <p class="note">I will confirm availability and send an invoice by email.</p>
+  </form>
+ </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+ <h2>Say hello</h2>
+ <p class="lead">Questions about sizing, shipping or your event? Send me a message.</p>
+ <a class="btn" id="mailbtn" href="#">Email Ethereal Designs</a>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span class="logo">Ethereal Designs</span>Your colors. Your vision. Your culture. Your moment.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
