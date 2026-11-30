@@ -1,6 +1,12 @@
 /* ========== EDIT THIS SECTION ========== */
 const CONFIG = {
-  email: "hello@yourdomain.com",          //  business email
+  email: "TBD",                             // business email, e.g. hello@yourdomain.com (leave "TBD" until ready)
+  instagram: "ethereal._designs_",
+  tiktok: "ethereal._designs_",
+  video: "",                                // your own video: "videos/intro.mp4" (blank = no video section)
+  videoPoster: "",                          // optional cover image for the video: "images/video-cover.jpg"
+  youtubeId: "",                            // OR a YouTube video ID, e.g. "dQw4w9WgXcQ" (use this for big videos)
+  founderPhoto: "",                         // optional: "images/alice.jpg" (blank = shows the logo)
   formEndpoint: "",                         // Formspree URL (e.g. https://formspree.io/f/xxxx). Blank = opens an email instead
   consultPayLink: "",                       // Stripe/Square payment link for the $50 consultation
   consultSlots: ["10:00 AM","12:00 PM","2:00 PM","4:00 PM"],
@@ -9,7 +15,8 @@ const CONFIG = {
   rentalBlocked: [],                        // dates already rented out: "2026-12-12"
   prices: {Rwandan:{g:65,b:70}, Burundian:{g:75,b:80}}
 };
-/* Products. inStock:false shows "Out of stock". image: "images/dress1.jpg". payLink: Stripe/Square payment link (can collect shipping) */
+/* Products. inStock:false shows "Out of stock".
+   image: "images/shop/dress1.jpg"   payLink: Stripe/Square payment link (can collect shipping) */
 const PRODUCTS = [
   {name:"Sample item one", price:120, inStock:true,  image:"", payLink:""},
   {name:"Sample item two", price:95,  inStock:true,  image:"", payLink:""},
@@ -19,7 +26,41 @@ const PRODUCTS = [
 
 const $=(s,r=document)=>r.querySelector(s);
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",5000)};
-$("#mailbtn").href="mailto:"+CONFIG.email;
+const hasEmail=CONFIG.email&&CONFIG.email!=="TBD";
+const mail=$("#mailbtn");
+if(mail){mail.href=hasEmail?"mailto:"+CONFIG.email:"#";
+ if(!hasEmail)mail.onclick=e=>{e.preventDefault();toast("Email is coming soon. Please message me on Instagram or TikTok.")}}
+const igUrl="https://www.instagram.com/"+CONFIG.instagram, ttUrl="https://www.tiktok.com/@"+CONFIG.tiktok;
+["#igbtn","#ig2"].forEach(s=>{const e=$(s);if(e)e.href=igUrl});["#ttbtn","#tt2"].forEach(s=>{const e=$(s);if(e)e.href=ttUrl});
+const fi=$("#founder-img");
+if(CONFIG.founderPhoto&&fi){fi.src=CONFIG.founderPhoto;fi.alt="Alice Innocent, founder of Ethereal Designs"}
+
+// Video (shows on Home only when a video is set)
+if((CONFIG.video||CONFIG.youtubeId)&&$("#frame")&&$("#film")){
+ $("#frame").innerHTML=CONFIG.video
+  ?`<video controls playsinline preload="metadata"${CONFIG.videoPoster?` poster="${CONFIG.videoPoster}"`:""} src="${CONFIG.video}"></video>`
+  :`<iframe src="https://www.youtube-nocookie.com/embed/${CONFIG.youtubeId}" title="Ethereal Designs video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+ $("#film").hidden=false;
+}
+// Floating logo tilts toward the cursor
+(()=>{const hero=$(".hero"),img=$(".hero-logo img");
+ if(!hero||!img||matchMedia("(prefers-reduced-motion:reduce)").matches||!matchMedia("(hover:hover)").matches)return;
+ hero.addEventListener("mousemove",e=>{const r=img.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  img.style.setProperty("--ry",(x*16).toFixed(1)+"deg");img.style.setProperty("--rx",(-y*16).toFixed(1)+"deg")});
+ hero.addEventListener("mouseleave",()=>{img.style.setProperty("--ry","0deg");img.style.setProperty("--rx","0deg")});
+})();
+
+// ===== Tabs: clicking a tab shows only that page =====
+const PAGES=["home","shop","services","rent","book","contact"];
+function showPage(){
+ let id=location.hash.slice(1);if(!PAGES.includes(id))id="home";
+ PAGES.forEach(p=>$("#"+p).classList.toggle("on",p===id));
+ document.querySelectorAll("#tabs a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+id));
+ document.querySelectorAll("#tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));
+ document.title=(id==="home"?"":$("#"+id+" h2").textContent+" | ")+"Ethereal Designs";
+ scrollTo({top:0,behavior:"instant"});
+}
+addEventListener("hashchange",showPage);showPage();
 
 // Shop
 $("#products").innerHTML=PRODUCTS.map((p,i)=>`<article class="card prod">
@@ -33,11 +74,13 @@ $("#products").addEventListener("click",e=>{
  if(p.payLink)location.href=p.payLink;else toast("Checkout is not connected yet. Add a payment link in CONFIG.");
 });
 
-// Tabs
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
- document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
- $("#p-consult").hidden=t.dataset.t!=="consult";$("#p-rental").hidden=t.dataset.t!=="rental";
-});
+// Booking tabs (consultation / rental)
+function bookTab(t){
+ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.t===t));
+ $("#p-consult").hidden=t!=="consult";$("#p-rental").hidden=t!=="rental";
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>bookTab(t.dataset.t));
+document.querySelectorAll("[data-tab]").forEach(a=>a.addEventListener("click",()=>bookTab(a.dataset.tab)));
 
 // Calendar
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -66,7 +109,8 @@ async function send(subject,data){
  if(CONFIG.formEndpoint){
   try{const r=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({subject,...data})});
    if(r.ok)return true}catch(e){}
-  toast("Could not send. Please email me directly.");return false}
+  toast("Could not send. Please message me on Instagram or TikTok.");return false}
+ if(!hasEmail){toast("Booking requests are not connected yet. Please message me on Instagram or TikTok.");return false}
  location.href="mailto:"+CONFIG.email+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);return true;
 }
 
@@ -93,27 +137,3 @@ $("#f-rental").onsubmit=async e=>{e.preventDefault();
  if(!rDate)return toast("Please choose your event date.");
  const ok=await send("Outfit rental request",{Style:$("#r-style").value,For:$("#r-role").selectedOptions[0].text,Quantity:$("#r-qty").value,Name:$("#r-name").value,Email:$("#r-email").value,"Event date":rDate,Total:$("#s-rental").textContent});
  if(ok&&CONFIG.formEndpoint)toast("Request sent. I will confirm and invoice you by email.")};
-
-// ===== Polish layer =====
-(()=>{
-const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-// headline: words rise in one by one
-const h1=$(".hero h1");let n=0;
-h1.innerHTML=h1.textContent.trim().split(" ").map(w=>`<span class="w" style="--i:${n++}">${w}</span>`).join(" ");
-// scroll progress bar + header state
-const hd=$("header"),bar=document.createElement("div");bar.id="bar";document.body.prepend(bar);
-const onS=()=>{const m=document.documentElement.scrollHeight-innerHeight;hd.classList.toggle("s",scrollY>20);bar.style.transform=`scaleX(${m>0?scrollY/m:0})`};
-addEventListener("scroll",onS,{passive:true});onS();
-// hero pattern tilts toward the cursor
-const pt=$(".pattern"),hero=$(".hero");
-if(!rm&&matchMedia("(hover:hover)").matches){
- hero.addEventListener("mousemove",e=>{const r=pt.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;pt.style.setProperty("--ry",(x*14).toFixed(1)+"deg");pt.style.setProperty("--rx",(-y*14).toFixed(1)+"deg")});
- hero.addEventListener("mouseleave",()=>{pt.style.setProperty("--ry","0deg");pt.style.setProperty("--rx","0deg")});
-}
-// content eases in as you scroll
-if(!rm&&"IntersectionObserver" in window){
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;io.unobserve(t);t.classList.add("in");setTimeout(()=>{t.classList.remove("rv","in");t.style.transitionDelay=""},1600)}),{threshold:.12});
- document.querySelectorAll("section h2,section .lead,.card,.cal,table,#contact .btn").forEach(el=>{
-  el.style.transitionDelay=Math.min([...el.parentElement.children].indexOf(el),5)*90+"ms";el.classList.add("rv");io.observe(el)});
-}
-})();
