@@ -4,24 +4,40 @@ const CONFIG = {
   instagram: "ethereal._designs_",
   tiktok: "ethereal._designs_",
   video: "",                                // your own video: "videos/intro.mp4" (blank = no video section)
-  videoPoster: "",                          // optional cover image for the video: "images/video-cover.jpg"
-  youtubeId: "",                            // OR a YouTube video ID, e.g. "dQw4w9WgXcQ" (use this for big videos)
+  videoPoster: "",                          // optional cover image for the video
+  youtubeId: "",                            // OR a YouTube video ID (use this for big videos)
   founderPhoto: "",                         // optional: "images/alice.jpg" (blank = shows the logo)
-  formEndpoint: "",                         // Formspree URL (e.g. https://formspree.io/f/xxxx). Blank = opens an email instead
+  formEndpoint: "",                         // Formspree URL (https://formspree.io/f/xxxx). Blank = opens an email instead. Rental orders and reviews arrive here.
   consultPayLink: "",                       // Stripe/Square payment link for the $50 consultation
+  reviewLink: "",                           // optional: your Google reviews link (shows a "Review us on Google" button)
   consultSlots: ["10:00 AM","12:00 PM","2:00 PM","4:00 PM"],
   consultDays: [1,2,3,4,5,6],               // 0=Sun ... 6=Sat
   consultBlocked: [],                       // dates you are unavailable: "2026-12-24"
   rentalBlocked: [],                        // dates already rented out: "2026-12-12"
-  prices: {Rwandan:{g:65,b:70}, Burundian:{g:75,b:80}}
+  // Rental outfits. group "g" = groomsmen, "b" = groom / best man. image: optional photo, e.g. "images/rent/rw-groomsmen.jpg"
+  rentals: [
+    {id:"rw-g", group:"g", name:"Rwandan groomsmen outfit", price:65, image:""},
+    {id:"bu-g", group:"g", name:"Burundian groomsmen outfit", price:75, image:""},
+    {id:"rw-b", group:"b", name:"Rwandan groom / best man outfit", price:70, image:""},
+    {id:"bu-b", group:"b", name:"Burundian groom / best man outfit", price:80, image:""}
+  ]
 };
-/* Products. inStock:false shows "Out of stock". wide:true makes a card twice as wide (good for group photos). pos = which part of the photo to keep, e.g. "center top".
-   image: "images/shop/dress1.jpg"   payLink: Stripe/Square payment link (can collect shipping) */
-const PRODUCTS = [
-  {name:"Sample item one", price:120, inStock:true, pos:"center", image:"images/shop/royal-blue-set.jpg", payLink:""},
-  {name:"Sample item two", price:150, inStock:true, pos:"center top", image:"images/shop/white-gold-set.jpg", payLink:""},
-  {name:"Sample item three", price:95, inStock:true, pos:"left top", image:"images/shop/champagne-gold-set.jpg", payLink:""}
+/* Shop collections. image = optional cover photo (blank = uses the first product photo). */
+const CATS = [
+  {id:"bridal", name:"Bridal Collection", image:""},
+  {id:"guest",  name:"Bridesmaids / Guest", image:""},
+  {id:"men",    name:"Men's Traditional Wear", image:""},
+  {id:"acc",    name:"Accessories", image:""}
 ];
+/* Products. cat = one of the ids above. details = the bullet list shown under "Details" (fabric, what is included, sizing, care...).
+   inStock:false shows "Out of stock". pos = which part of the photo to keep, e.g. "center top". payLink = Stripe/Square payment link (can collect shipping). */
+const PRODUCTS = [
+  {cat:"bridal", name:"Sample bridal set", price:350, inStock:true, pos:"center top", image:"images/shop/champagne-gold-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""},
+  {cat:"guest", name:"Sample guest set", price:120, inStock:true, pos:"center", image:"images/shop/royal-blue-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""},
+  {cat:"men", name:"Sample men's set", price:150, inStock:true, pos:"center top", image:"images/shop/white-gold-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""}
+];
+/* Reviews you have approved. Add one per line: {name:"Name", stars:5, text:"Their words"} */
+const REVIEWS = [];
 /* ====================================== */
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -51,7 +67,7 @@ if((CONFIG.video||CONFIG.youtubeId)&&$("#frame")&&$("#film")){
 })();
 
 // ===== Tabs: clicking a tab shows only that page =====
-const PAGES=["home","shop","services","rent","book","contact"];
+const PAGES=["home","shop","services","rent","reviews","book","contact"];
 function showPage(){
  let id=location.hash.slice(1);if(!PAGES.includes(id))id="home";
  PAGES.forEach(p=>$("#"+p).classList.toggle("on",p===id));
@@ -62,25 +78,27 @@ function showPage(){
 }
 addEventListener("hashchange",showPage);showPage();
 
-// Shop
-$("#products").innerHTML=PRODUCTS.map((p,i)=>`<article class="card prod${p.wide?' wide':''}">
+// ===== Shop: collections, then products with details =====
+const cats=$("#cats"),cv=$("#catview");
+const catImg=c=>c.image||(PRODUCTS.find(p=>p.cat===c.id&&p.image)||{}).image||"";
+cats.innerHTML=CATS.map(c=>{const im=catImg(c);return `<button type="button" class="cat" data-c="${c.id}"><span class="img"${im?` style="background-image:url('${im}')"`:""}></span>${c.name}</button>`}).join("");
+const prodHtml=p=>`<article class="card prod">
  <div class="img" role="img" aria-label="${p.name}" style="${p.image?`background-image:url('${p.image}');background-position:${p.pos||'center'}`:''}">${p.image?'':'Photo coming soon'}</div>
  <div class="body"><h3>${p.name}</h3><span class="price">$${p.price}</span>
+ ${p.details&&p.details.length?`<details><summary>Details</summary><ul>${p.details.map(d=>`<li>${d}</li>`).join("")}</ul></details>`:""}
  ${p.inStock?'':'<span class="tag">Out of stock</span>'}
- <button class="btn" data-i="${i}" ${p.inStock?'':'disabled'}>${p.inStock?'Buy now':'Sold out'}</button></div></article>`).join("");
+ <button class="btn" data-i="${PRODUCTS.indexOf(p)}" ${p.inStock?'':'disabled'}>${p.inStock?'Buy now':'Sold out'}</button></div></article>`;
+cats.onclick=e=>{const b=e.target.closest(".cat");if(!b)return;
+ const c=CATS.find(x=>x.id===b.dataset.c),list=PRODUCTS.filter(p=>p.cat===c.id);
+ $("#cattitle").textContent=c.name;
+ $("#products").innerHTML=list.length?list.map(prodHtml).join(""):'<p class="lead">This collection is coming soon.</p>';
+ cats.hidden=true;cv.hidden=false;scrollTo({top:0,behavior:"instant"})};
+$("#catback").onclick=()=>{cv.hidden=true;cats.hidden=false};
 $("#products").addEventListener("click",e=>{
  const b=e.target.closest("button[data-i]");if(!b)return;
  const p=PRODUCTS[b.dataset.i];
  if(p.payLink)location.href=p.payLink;else toast("Checkout is not connected yet. Add a payment link in CONFIG.");
 });
-
-// Booking tabs (consultation / rental)
-function bookTab(t){
- document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.t===t));
- $("#p-consult").hidden=t!=="consult";$("#p-rental").hidden=t!=="rental";
-}
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>bookTab(t.dataset.t));
-document.querySelectorAll("[data-tab]").forEach(a=>a.addEventListener("click",()=>bookTab(a.dataset.tab)));
 
 // Calendar
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -103,18 +121,18 @@ function calendar(el,{blocked,days,onPick}){
 }
 const fmt=k=>new Date(k+"T12:00").toLocaleDateString("en",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
 
-// Send request (Formspree or email fallback)
+// Send a request (Formspree or email fallback)
 async function send(subject,data){
  const body=Object.entries(data).map(([k,v])=>k+": "+v).join("\n");
  if(CONFIG.formEndpoint){
   try{const r=await fetch(CONFIG.formEndpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({subject,...data})});
    if(r.ok)return true}catch(e){}
   toast("Could not send. Please message me on Instagram or TikTok.");return false}
- if(!hasEmail){toast("Booking requests are not connected yet. Please message me on Instagram or TikTok.");return false}
+ if(!hasEmail){toast("Orders and messages are not connected yet. Please message me on Instagram or TikTok.");return false}
  location.href="mailto:"+CONFIG.email+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);return true;
 }
 
-// Consultation
+// ===== Consultation =====
 let cDate=null,cSlot=null;
 $("#slots-consult").innerHTML=CONFIG.consultSlots.map(s=>`<button type="button" class="slot" aria-pressed="false">${s}</button>`).join("");
 const cSum=()=>$("#s-consult").textContent=cDate&&cSlot?`${fmt(cDate)} at ${cSlot}. Fee: $50.`:cDate?"Now pick a time.":"Pick a date and time to continue.";
@@ -127,13 +145,30 @@ $("#f-consult").onsubmit=async e=>{e.preventDefault();
  if(ok&&CONFIG.consultPayLink)setTimeout(()=>location.href=CONFIG.consultPayLink,800);
  else if(ok)toast("Request sent. I will send your $50 invoice by email.")};
 
-// Rental
-let rDate=null;
-const rSum=()=>{const s=$("#r-style").value,r=$("#r-role").value,q=Math.max(1,+$("#r-qty").value||1),p=CONFIG.prices[s][r];
- $("#s-rental").textContent=rDate?`${fmt(rDate)}. ${q} × $${p} = $${p*q} total.`:"Pick your event date to continue."};
+// ===== Rental: one order with groomsmen + groom / best man outfits =====
+const qty={},GROUPS={g:"Groomsmen outfits",b:"Groom / best man outfit"};let rDate=null;
+CONFIG.rentals.forEach(r=>qty[r.id]=0);
+$("#rental-items").innerHTML=["g","b"].map(g=>`<h3 class="rgh">${GROUPS[g]}</h3>`+CONFIG.rentals.filter(r=>r.group===g).map(r=>
+ `<div class="rrow"><div class="rimg"${r.image?` style="background-image:url('${r.image}')"`:""}></div>
+  <div class="rname"><b>${r.name}</b><span>$${r.price} each</span></div>
+  <div class="step"><button type="button" aria-label="Fewer: ${r.name}" data-r="${r.id}" data-d="-1">−</button><output id="q-${r.id}">0</output><button type="button" aria-label="More: ${r.name}" data-r="${r.id}" data-d="1">+</button></div></div>`).join("")).join("");
+const rLines=()=>CONFIG.rentals.filter(r=>qty[r.id]>0);
+const rTotal=()=>rLines().reduce((s,r)=>s+r.price*qty[r.id],0);
+function rSum(){const l=rLines();
+ $("#s-rental").innerHTML=l.length?l.map(r=>`${qty[r.id]} × ${r.name}: $${r.price*qty[r.id]}`).join("<br>")+`<br><b>Total if approved: $${rTotal()}</b><br>`+(rDate?`Event date: ${fmt(rDate)}`:"Now pick your event date."):"Choose your outfits and amounts to begin."}
+$("#rental-items").onclick=e=>{const b=e.target.closest("button[data-r]");if(!b)return;
+ const id=b.dataset.r;qty[id]=Math.max(0,Math.min(50,qty[id]+ +b.dataset.d));$("#q-"+id).textContent=qty[id];rSum()};
 calendar($("#cal-rental"),{blocked:CONFIG.rentalBlocked,days:[0,1,2,3,4,5,6],onPick:k=>{rDate=k;rSum()}});
-["r-style","r-role","r-qty"].forEach(i=>$("#"+i).oninput=rSum);
 $("#f-rental").onsubmit=async e=>{e.preventDefault();
+ const l=rLines();
+ if(!l.length)return toast("Please choose at least one outfit.");
  if(!rDate)return toast("Please choose your event date.");
- const ok=await send("Outfit rental request",{Style:$("#r-style").value,For:$("#r-role").selectedOptions[0].text,Quantity:$("#r-qty").value,Name:$("#r-name").value,Email:$("#r-email").value,"Event date":rDate,Total:$("#s-rental").textContent});
- if(ok&&CONFIG.formEndpoint)toast("Request sent. I will confirm and invoice you by email.")};
+ const ok=await send("Outfit rental order",{Order:l.map(r=>qty[r.id]+" x "+r.name+" ($"+r.price+" each)").join("; "),Total:"$"+rTotal(),"Event date":rDate,Name:$("#r-name").value,Email:$("#r-email").value,Phone:$("#r-phone").value,Notes:$("#r-notes").value});
+ if(ok&&CONFIG.formEndpoint)toast("Order received. I will email you once it is approved, with your payment link.")};
+
+// ===== Reviews =====
+$("#revlist").innerHTML=REVIEWS.length?REVIEWS.map(r=>`<figure class="card rev"><div class="stars" role="img" aria-label="${r.stars} out of 5 stars">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><blockquote>${r.text}</blockquote><figcaption>${r.name}</figcaption></figure>`).join(""):'<p class="lead">Reviews will appear here soon.</p>';
+if(CONFIG.reviewLink){const a=$("#revlink");a.href=CONFIG.reviewLink;a.hidden=false}
+$("#f-review").onsubmit=async e=>{e.preventDefault();
+ const ok=await send("New review",{Name:$("#v-name").value,Rating:$("#v-stars").value+" stars",Review:$("#v-text").value});
+ if(ok&&CONFIG.formEndpoint){toast("Thank you! Your review will appear after I read it.");e.target.reset()}};

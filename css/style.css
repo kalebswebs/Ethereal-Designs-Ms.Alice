@@ -123,3 +123,60 @@ footer a{text-decoration:none}
  .panel{padding:48px 0}
 }
 @media(prefers-reduced-motion:reduce){.hero-logo{animation:none}.hero-logo img{transform:none}html{scroll-behavior:auto}.panel.on,.d.sel{animation:none}.btn{transition:none}}
+/* Loads after style.css. Palette: cream, warm black, gold (matches the logo). Change colors here. */
+:root{--ink:#15110d;--mist:#eee7d8;--paper:#f6f1e7;--line:#ddd2bc;--gold:#b8893a;--soft:#6a5d4b}
+[hidden]{display:none!important}
+header{background:rgba(246,241,231,.94)}
+p.lead,.card p,.tag-line,.rname span,details{color:var(--soft)}
+.note{color:#7a6c58}.days b{color:#8a7b66}.d[disabled]{color:#c4b9a5}
+.btn:hover{background:#3a3027}.btn[disabled]{background:#bbb0a0}
+.hero{color:#f4ecdc}.intro p{color:#e9e0cd}
+footer{color:#dacfb9}
+.prod .img{background-color:#e8dfcc}
+
+/* shop collections */
+.cats{grid-template-columns:repeat(2,1fr);gap:18px}
+.cat{border:0;background:none;padding:0;cursor:pointer;color:var(--ink);text-align:left;font:500 24px/1.2 var(--serif)}
+.cat .img{display:block;aspect-ratio:4/5;border-radius:14px;background:var(--mist) center/cover;margin-bottom:10px;transition:transform .2s}
+.cat:hover .img{transform:translateY(-3px)}
+#catview>h3{font-size:36px;margin:20px 0 22px}
+details{margin-top:6px;font-size:15px}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details ul{padding-left:18px;margin-top:6px}
+
+/* rental order builder */
+.rgh{font-size:28px;margin:24px 0 10px}
+.rrow{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.rimg{width:64px;height:80px;border-radius:6px;background:var(--mist) center/cover;flex:none}
+.rname{flex:1;display:flex;flex-direction:column}
+.rname span{font-size:15px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:none;font:600 22px var(--sans);cursor:pointer;color:var(--ink)}
+.step button:hover{background:var(--ink);color:#fff}
+.step output{min-width:26px;text-align:center;font-weight:600;font-size:18px}
+#f-rental .book{margin-top:30px}
+
+/* reviews */
+.rev{margin:0}
+.stars{color:var(--gold);font-size:22px;letter-spacing:2px}
+.rev blockquote{margin:8px 0 12px;font-size:16px}
+.rev figcaption{font-weight:600}
+#reviews .btns{margin-top:22px}
+#f-review{max-width:560px}
+
+/* light home page, dark buttons */
+.hero{background:var(--paper);color:var(--ink)}
+.intro p{color:var(--soft)}
+.intro .who{color:#8f6a28}
+.intro .sign,.film h2{color:var(--ink)}
+.hero-logo img{box-shadow:0 0 0 12px rgba(184,137,58,.15),0 24px 50px -22px rgba(21,17,13,.45)}
+.btn.gold{background:var(--ink);color:#f1dfb6}
+.btn.ghost{color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+
+/* smaller shop pictures */
+@media(min-width:801px){.cats{grid-template-columns:repeat(4,1fr)}}
+#products{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cat .img,.prod .img{aspect-ratio:1/1.1}
+.cat{font-size:21px}
+@media(max-width:600px){#products{grid-template-columns:repeat(2,1fr);gap:14px}.prod .body{padding:12px 12px 16px}.prod h3{font-size:22px}.prod .btn{padding:11px 14px;font-size:15px}}
