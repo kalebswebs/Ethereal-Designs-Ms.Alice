@@ -15,12 +15,12 @@ const CONFIG = {
   rentalBlocked: [],                        // dates already rented out: "2026-12-12"
   prices: {Rwandan:{g:65,b:70}, Burundian:{g:75,b:80}}
 };
-/* Products. inStock:false shows "Out of stock".
+/* Products. inStock:false shows "Out of stock". wide:true makes a card twice as wide (good for group photos). pos = which part of the photo to keep, e.g. "center top".
    image: "images/shop/dress1.jpg"   payLink: Stripe/Square payment link (can collect shipping) */
 const PRODUCTS = [
-  {name:"Sample item one", price:120, inStock:true,  image:"", payLink:""},
-  {name:"Sample item two", price:95,  inStock:true,  image:"", payLink:""},
-  {name:"Sample item three", price:150, inStock:false, image:"", payLink:""}
+  {name:"Sample item one", price:120, inStock:true, pos:"center", image:"images/shop/royal-blue-set.jpg", payLink:""},
+  {name:"Sample item two", price:150, inStock:true, pos:"center top", image:"images/shop/white-gold-set.jpg", payLink:""},
+  {name:"Sample item three", price:95, inStock:true, pos:"left top", image:"images/shop/champagne-gold-set.jpg", payLink:""}
 ];
 /* ====================================== */
 
@@ -63,8 +63,8 @@ function showPage(){
 addEventListener("hashchange",showPage);showPage();
 
 // Shop
-$("#products").innerHTML=PRODUCTS.map((p,i)=>`<article class="card prod">
- <div class="img" style="${p.image?`background-image:url('${p.image}')`:''}">${p.image?'':'Photo coming soon'}</div>
+$("#products").innerHTML=PRODUCTS.map((p,i)=>`<article class="card prod${p.wide?' wide':''}">
+ <div class="img" role="img" aria-label="${p.name}" style="${p.image?`background-image:url('${p.image}');background-position:${p.pos||'center'}`:''}">${p.image?'':'Photo coming soon'}</div>
  <div class="body"><h3>${p.name}</h3><span class="price">$${p.price}</span>
  ${p.inStock?'':'<span class="tag">Out of stock</span>'}
  <button class="btn" data-i="${i}" ${p.inStock?'':'disabled'}>${p.inStock?'Buy now':'Sold out'}</button></div></article>`).join("");
