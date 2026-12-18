@@ -6,7 +6,7 @@ const CONFIG = {
   video: "",                                // your own video: "videos/intro.mp4" (blank = no video section)
   videoPoster: "",                          // optional cover image for the video
   youtubeId: "",                            // OR a YouTube video ID (use this for big videos)
-  founderPhoto: "",                         // optional: "images/alice.jpg" (blank = shows the logo)
+  founderPhoto: "",                         // optional: "images/alice.jpg" (blank = shows the logo on the About page)
   formEndpoint: "",                         // Formspree URL (https://formspree.io/f/xxxx). Blank = opens an email instead. Rental orders and reviews arrive here.
   consultPayLink: "",                       // Stripe/Square payment link for the $50 consultation
   reviewLink: "",                           // optional: your Google reviews link (shows a "Review us on Google" button)
@@ -14,14 +14,31 @@ const CONFIG = {
   consultDays: [1,2,3,4,5,6],               // 0=Sun ... 6=Sat
   consultBlocked: [],                       // dates you are unavailable: "2026-12-24"
   rentalBlocked: [],                        // dates already rented out: "2026-12-12"
-  // Rental outfits. group "g" = groomsmen, "b" = groom / best man. image: optional photo, e.g. "images/rent/rw-groomsmen.jpg"
+  // Rental sets. role "b" = Groom / Bestman set (max 2 available), "g" = Groomsmen set (up to 8).
+  // max = most you have of that set. pieces = optional. video/image = optional (videos go in videos/rent/).
   rentals: [
-    {id:"rw-g", group:"g", name:"Rwandan groomsmen outfit", price:65, image:""},
-    {id:"bu-g", group:"g", name:"Burundian groomsmen outfit", price:75, image:""},
-    {id:"rw-b", group:"b", name:"Rwandan groom / best man outfit", price:70, image:""},
-    {id:"bu-b", group:"b", name:"Burundian groom / best man outfit", price:80, image:""}
+    {set:"Black and white Burundian set", items:[
+      {id:"bu-bw-b", role:"b", price:80, max:2, pieces:3, video:"videos/rent/burundian-black-white.mp4"},
+      {id:"bu-bw-g", role:"g", price:75, max:8, pieces:2, video:"videos/rent/burundian-black-white.mp4"}]},
+    {set:"Black and white Rwandan set", items:[
+      {id:"rw-bw-b", role:"b", price:70, max:2, video:"videos/rent/rwandan-black-white.mp4"},
+      {id:"rw-bw-g", role:"g", price:65, max:8, video:"videos/rent/rwandan-black-white.mp4"}]},
+    {set:"Green and white Rwandan set", items:[
+      {id:"rw-gw-b", role:"b", price:70, max:2, video:"videos/rent/rwandan-green-white-groom.mp4"},
+      {id:"rw-gw-g", role:"g", price:65, max:8, video:"videos/rent/rwandan-green-white-groomsmen.mp4"}]},
+    {set:"Champagne and brown Rwandan set", items:[
+      {id:"rw-cb-b", role:"b", price:70, max:2, video:"videos/rent/rwandan-champagne-brown-groom.mp4"},
+      {id:"rw-cb-g", role:"g", price:65, max:8, video:"videos/rent/rwandan-champagne-brown-groomsmen.mp4"}]}
   ]
 };
+/* Portfolio (past work). image = photo, or video = "videos/portfolio/clip.mp4". caption optional.
+   feature:true = also shows under "Featured work" on the Home page. */
+const PORTFOLIO = [
+  {image:"images/portfolio/white-gold-bride.jpg", caption:"", feature:true},
+  {image:"images/portfolio/blue-bridal-party.jpg", caption:"", feature:false},
+  {image:"images/portfolio/champagne-gold-styling.jpg", caption:"", feature:true},
+  {image:"images/portfolio/champagne-groomsman.jpg", caption:"", feature:true}
+];
 /* Shop collections. image = optional cover photo (blank = uses the first product photo). */
 const CATS = [
   {id:"bridal", name:"Bridal Collection", image:""},
@@ -59,7 +76,7 @@ if((CONFIG.video||CONFIG.youtubeId)&&$("#frame")&&$("#film")){
  $("#film").hidden=false;
 }
 // Floating logo tilts toward the cursor
-(()=>{const hero=$(".hero"),img=$(".hero-logo img");
+(()=>{const hero=$(".stage"),img=$(".stage .hero-logo img");
  if(!hero||!img||matchMedia("(prefers-reduced-motion:reduce)").matches||!matchMedia("(hover:hover)").matches)return;
  hero.addEventListener("mousemove",e=>{const r=img.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
   img.style.setProperty("--ry",(x*16).toFixed(1)+"deg");img.style.setProperty("--rx",(-y*16).toFixed(1)+"deg")});
@@ -67,38 +84,55 @@ if((CONFIG.video||CONFIG.youtubeId)&&$("#frame")&&$("#film")){
 })();
 
 // ===== Tabs: clicking a tab shows only that page =====
-const PAGES=["home","shop","services","rent","reviews","book","contact"];
+const PAGES=["home","about","shop","services","rent","portfolio","book","contact"];
 function showPage(){
- let id=location.hash.slice(1);if(!PAGES.includes(id))id="home";
+ let id=location.hash.slice(1);if(id==="reviews")id="portfolio";if(!PAGES.includes(id))id="home";
  PAGES.forEach(p=>$("#"+p).classList.toggle("on",p===id));
  document.querySelectorAll("#tabs a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+id));
  document.querySelectorAll("#tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));
+ $(".cta").classList.toggle("on",id==="book");
  document.title=(id==="home"?"":$("#"+id+" h2").textContent+" | ")+"Ethereal Designs";
  scrollTo({top:0,behavior:"instant"});
 }
 addEventListener("hashchange",showPage);showPage();
 
-// ===== Shop: collections, then products with details =====
+// ===== Portfolio + featured work =====
+const fig=p=>`<figure>${p.video?`<video controls playsinline preload="metadata" src="${p.video}"></video>`:`<img loading="lazy" src="${p.image}" alt="${p.caption||"Ethereal Designs client work"}">`}${p.caption?`<figcaption>${p.caption}</figcaption>`:""}</figure>`;
+$("#gal").innerHTML=PORTFOLIO.map(fig).join("");
+const photos=PORTFOLIO.filter(p=>!p.video),feat=photos.filter(p=>p.feature);
+$("#feat").innerHTML=(feat.length?feat:photos.slice(0,3)).map(fig).join("");
+
+// ===== Services: "Book a consultation for this" =====
+document.querySelectorAll("[data-svc]").forEach(b=>b.onclick=()=>{$("#c-type").value=b.dataset.svc;location.hash="book"});
+
+// ===== Ethereal Collections: pieces come from data/products.json (managed in admin.html). The lists above are the fallback. =====
+let SHOPCATS=CATS,SHOP=PRODUCTS;
 const cats=$("#cats"),cv=$("#catview");
-const catImg=c=>c.image||(PRODUCTS.find(p=>p.cat===c.id&&p.image)||{}).image||"";
-cats.innerHTML=CATS.map(c=>{const im=catImg(c);return `<button type="button" class="cat" data-c="${c.id}"><span class="img"${im?` style="background-image:url('${im}')"`:""}></span>${c.name}</button>`}).join("");
+const live=()=>SHOP.filter(p=>p.hidden!==true);
+const hasQty=p=>p.qty!==undefined&&p.qty!==null&&p.qty!=="";
+const inStock=p=>hasQty(p)?+p.qty>0:p.inStock!==false;
+const catImg=c=>c.image||(live().find(p=>p.cat===c.id&&p.image)||{}).image||"";
+const buildShop=()=>{cats.innerHTML=SHOPCATS.map(c=>{const im=catImg(c);return `<button type="button" class="cat" data-c="${c.id}"><span class="img"${im?` style="background-image:url('${im}')"`:""}></span>${c.name}</button>`}).join("")};
 const prodHtml=p=>`<article class="card prod">
  <div class="img" role="img" aria-label="${p.name}" style="${p.image?`background-image:url('${p.image}');background-position:${p.pos||'center'}`:''}">${p.image?'':'Photo coming soon'}</div>
  <div class="body"><h3>${p.name}</h3><span class="price">$${p.price}</span>
+ ${inStock(p)&&hasQty(p)?`<span class="left">${p.qty} available</span>`:""}
  ${p.details&&p.details.length?`<details><summary>Details</summary><ul>${p.details.map(d=>`<li>${d}</li>`).join("")}</ul></details>`:""}
- ${p.inStock?'':'<span class="tag">Out of stock</span>'}
- <button class="btn" data-i="${PRODUCTS.indexOf(p)}" ${p.inStock?'':'disabled'}>${p.inStock?'Buy now':'Sold out'}</button></div></article>`;
+ ${inStock(p)?'':'<span class="tag">Out of stock</span>'}
+ <button class="btn" data-i="${SHOP.indexOf(p)}" ${inStock(p)?'':'disabled'}>${inStock(p)?'Buy now':'Sold out'}</button></div></article>`;
 cats.onclick=e=>{const b=e.target.closest(".cat");if(!b)return;
- const c=CATS.find(x=>x.id===b.dataset.c),list=PRODUCTS.filter(p=>p.cat===c.id);
+ const c=SHOPCATS.find(x=>x.id===b.dataset.c),list=live().filter(p=>p.cat===c.id);
  $("#cattitle").textContent=c.name;
  $("#products").innerHTML=list.length?list.map(prodHtml).join(""):'<p class="lead">This collection is coming soon.</p>';
  cats.hidden=true;cv.hidden=false;scrollTo({top:0,behavior:"instant"})};
 $("#catback").onclick=()=>{cv.hidden=true;cats.hidden=false};
 $("#products").addEventListener("click",e=>{
  const b=e.target.closest("button[data-i]");if(!b)return;
- const p=PRODUCTS[b.dataset.i];
+ const p=SHOP[b.dataset.i];
  if(p.payLink)location.href=p.payLink;else toast("Checkout is not connected yet. Add a payment link in CONFIG.");
 });
+fetch("data/products.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{
+ if(d&&Array.isArray(d.products)){SHOP=d.products;if(Array.isArray(d.cats)&&d.cats.length)SHOPCATS=d.cats}buildShop()}).catch(buildShop);
 
 // Calendar
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -145,25 +179,30 @@ $("#f-consult").onsubmit=async e=>{e.preventDefault();
  if(ok&&CONFIG.consultPayLink)setTimeout(()=>location.href=CONFIG.consultPayLink,800);
  else if(ok)toast("Request sent. I will send your $50 invoice by email.")};
 
-// ===== Rental: one order with groomsmen + groom / best man outfits =====
-const qty={},GROUPS={g:"Groomsmen outfits",b:"Groom / best man outfit"};let rDate=null;
-CONFIG.rentals.forEach(r=>qty[r.id]=0);
-$("#rental-items").innerHTML=["g","b"].map(g=>`<h3 class="rgh">${GROUPS[g]}</h3>`+CONFIG.rentals.filter(r=>r.group===g).map(r=>
- `<div class="rrow"><div class="rimg"${r.image?` style="background-image:url('${r.image}')"`:""}></div>
-  <div class="rname"><b>${r.name}</b><span>$${r.price} each</span></div>
-  <div class="step"><button type="button" aria-label="Fewer: ${r.name}" data-r="${r.id}" data-d="-1">−</button><output id="q-${r.id}">0</output><button type="button" aria-label="More: ${r.name}" data-r="${r.id}" data-d="1">+</button></div></div>`).join("")).join("");
-const rLines=()=>CONFIG.rentals.filter(r=>qty[r.id]>0);
+// ===== Rental: one order with groom / bestman sets + groomsmen sets =====
+const ROLE={b:"Groom / Bestman set",g:"Groomsmen set"};
+const ITEMS=CONFIG.rentals.flatMap(s=>s.items.map(i=>({...i,label:s.set+": "+ROLE[i.role]})));
+const qty={};let rDate=null;ITEMS.forEach(r=>qty[r.id]=0);
+const media=r=>r.video?`<video class="rvid" controls muted playsinline preload="metadata" src="${r.video}#t=0.1"></video>`:`<div class="rimg"${r.image?` style="background-image:url('${r.image}')"`:""}></div>`;
+$("#rental-items").innerHTML=CONFIG.rentals.map(s=>`<h3 class="rset">${s.set}</h3>`+s.items.map(r=>
+ `<div class="rrow">${media(r)}
+  <div class="rname"><b>${ROLE[r.role]}</b><span>$${r.price} each${r.pieces?` · ${r.pieces} pieces`:""}</span><span class="inc">Includes sandals, accessories and a stick</span><span class="avail">${r.role==="b"?"Only "+r.max+" available":"Up to "+r.max+" available"}</span></div>
+  <div class="step"><button type="button" aria-label="Fewer: ${s.set} ${ROLE[r.role]}" data-r="${r.id}" data-d="-1">−</button><output id="q-${r.id}">0</output><button type="button" aria-label="More: ${s.set} ${ROLE[r.role]}" data-r="${r.id}" data-d="1">+</button></div></div>`).join("")).join("");
+document.querySelectorAll(".rvid").forEach(v=>v.addEventListener("error",()=>{const d=document.createElement("div");d.className="rimg";v.replaceWith(d)}));
+const rLines=()=>ITEMS.filter(r=>qty[r.id]>0);
 const rTotal=()=>rLines().reduce((s,r)=>s+r.price*qty[r.id],0);
 function rSum(){const l=rLines();
- $("#s-rental").innerHTML=l.length?l.map(r=>`${qty[r.id]} × ${r.name}: $${r.price*qty[r.id]}`).join("<br>")+`<br><b>Total if approved: $${rTotal()}</b><br>`+(rDate?`Event date: ${fmt(rDate)}`:"Now pick your event date."):"Choose your outfits and amounts to begin."}
+ $("#s-rental").innerHTML=l.length?l.map(r=>`${qty[r.id]} × ${r.label}: $${r.price*qty[r.id]}`).join("<br>")+`<br><b>Total if approved: $${rTotal()}</b><br>`+(rDate?`Event date: ${fmt(rDate)}`:"Now pick your event date."):"Choose your outfits and amounts to begin."}
 $("#rental-items").onclick=e=>{const b=e.target.closest("button[data-r]");if(!b)return;
- const id=b.dataset.r;qty[id]=Math.max(0,Math.min(50,qty[id]+ +b.dataset.d));$("#q-"+id).textContent=qty[id];rSum()};
+ const id=b.dataset.r,r=ITEMS.find(x=>x.id===id),n=qty[id]+ +b.dataset.d;
+ if(n>r.max)return toast("That is the most I have of this set. Use the box below to request extra outfits.");
+ qty[id]=Math.max(0,n);$("#q-"+id).textContent=qty[id];rSum()};
 calendar($("#cal-rental"),{blocked:CONFIG.rentalBlocked,days:[0,1,2,3,4,5,6],onPick:k=>{rDate=k;rSum()}});
 $("#f-rental").onsubmit=async e=>{e.preventDefault();
- const l=rLines();
- if(!l.length)return toast("Please choose at least one outfit.");
+ const l=rLines(),extra=$("#r-extra").value.trim();
+ if(!l.length&&!extra)return toast("Please choose at least one outfit.");
  if(!rDate)return toast("Please choose your event date.");
- const ok=await send("Outfit rental order",{Order:l.map(r=>qty[r.id]+" x "+r.name+" ($"+r.price+" each)").join("; "),Total:"$"+rTotal(),"Event date":rDate,Name:$("#r-name").value,Email:$("#r-email").value,Phone:$("#r-phone").value,Notes:$("#r-notes").value});
+ const ok=await send("Outfit rental order",{Order:l.map(r=>qty[r.id]+" x "+r.label+" ($"+r.price+" each)").join("; ")||"(none)",Total:"$"+rTotal(),"Extra outfits requested":extra||"none","Event date":rDate,Name:$("#r-name").value,Email:$("#r-email").value,Phone:$("#r-phone").value,Notes:$("#r-notes").value});
  if(ok&&CONFIG.formEndpoint)toast("Order received. I will email you once it is approved, with your payment link.")};
 
 // ===== Reviews =====

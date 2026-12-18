@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Back office | Ethereal Designs</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<style>
+.adm{max-width:900px;margin:0 auto;padding:40px 22px 120px}
+.adm h1{font-size:clamp(36px,6vw,52px);margin-bottom:8px}
+.adm h2{font-size:34px;margin:34px 0 14px}.adm h2::after{display:none}
+.adm .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:16px}
+.adm .box>summary{font:500 24px var(--serif);cursor:pointer;color:var(--ink)}
+.adm label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pc{display:grid;grid-template-columns:150px 1fr;gap:20px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.ph{aspect-ratio:4/5;border-radius:8px;background:var(--mist) center/cover;display:grid;place-items:center;font-size:14px;color:var(--soft);text-align:center}
+.pc.off{opacity:.65}
+.chk{display:flex!important;align-items:center;gap:8px;font-weight:600}.chk input{width:auto}
+.pubbar{position:fixed;left:0;right:0;bottom:0;background:rgba(246,241,231,.97);border-top:1px solid var(--line);padding:12px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:30}
+#msg{font-size:15px;color:var(--soft);flex:1;min-width:200px}#msg.err{color:var(--bad);font-weight:600}#msg.ok{color:var(--maroon);font-weight:600}
+@media(max-width:640px){.pc{grid-template-columns:1fr}.ph{max-width:160px}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html"><img src="images/logo-light.png" alt="" width="44" height="44"><span class="logo">Ethereal Designs</span></a><span>Back office</span></div></header>
+<main class="adm">
+ <h1>Back office</h1>
+ <p class="lead">Add the pieces you have, with photos, prices and how many are available. Leave a piece unticked under "Show on website" until you are ready to show it. Nothing changes on your live site until you press Publish.</p>
+
+ <details class="box" id="conn" open><summary>1. Connect to your website (one time)</summary>
+  <p class="note">Publishing saves your changes straight to your GitHub site. Create a token at GitHub &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens. Choose "Only select repositories" (just your website), and set <b>Contents</b> to Read and write. The token stays on this device only. Anyone can open this page, but nobody can change your site without your token.</p>
+  <div class="g2"><div><label for="g-owner">GitHub username</label><input id="g-owner" autocomplete="off"></div><div><label for="g-repo">Repository name</label><input id="g-repo" autocomplete="off"></div></div>
+  <div class="g2"><div><label for="g-branch">Branch</label><input id="g-branch" value="main" autocomplete="off"></div><div><label for="g-token">Token</label><input id="g-token" type="password" autocomplete="off"></div></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" type="button" id="save">Save on this device</button><button class="btn ghost dark" type="button" id="forget">Forget token</button></div>
+ </details>
+
+ <h2>2. Your pieces</h2>
+ <div id="plist"></div>
+ <button class="btn" type="button" id="add">+ Add a piece</button>
+</main>
+<div class="pubbar"><button class="btn" type="button" id="pub">Publish to website</button><button class="btn ghost dark" type="button" id="dl">Download files instead</button><span id="msg" role="status"></span></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const LS="ethereal-admin",POS=["center","center top","center bottom","left top","right top"];
+let data={cats:[{id:"bridal",name:"Bridal Collection"},{id:"guest",name:"Bridesmaids / Guest"},{id:"men",name:"Men's Traditional Wear"},{id:"acc",name:"Accessories"}],products:[]};
+const blobs=new WeakMap();
+const say=(t,c="")=>{const m=$("#msg");m.textContent=t;m.className=c};
+
+// ---- connection settings (saved only in this browser)
+const guess=()=>{const h=location.hostname,m=h.match(/^(.+)\.github\.io$/);if(!m)return{};const seg=location.pathname.split("/")[1];return{owner:m[1],repo:seg&&!seg.endsWith(".html")?seg:h}};
+const saved=JSON.parse(localStorage.getItem(LS)||"{}"),g=guess();
+$("#g-owner").value=saved.owner||g.owner||"";$("#g-repo").value=saved.repo||g.repo||"";$("#g-branch").value=saved.branch||"main";$("#g-token").value=saved.token||"";
+if(saved.token)$("#conn").open=false;
+const conn=()=>({owner:$("#g-owner").value.trim(),repo:$("#g-repo").value.trim(),branch:$("#g-branch").value.trim()||"main",token:$("#g-token").value.trim()});
+$("#save").onclick=()=>{localStorage.setItem(LS,JSON.stringify(conn()));say("Saved on this device.","ok")};
+$("#forget").onclick=()=>{localStorage.removeItem(LS);$("#g-token").value="";say("Token removed from this device.","ok")};
+
+// ---- list of pieces
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function card(p,i){return `<div class="pc${p.hidden?' off':''}" data-i="${i}">
+ <div class="ph"${p.image?` style="background-image:url('${p.image}')"`:""}>${p.image?"":"No photo yet"}</div>
+ <div>
+  <label class="chk"><input type="checkbox" data-k="show"${p.hidden?"":" checked"}> Show on website</label>
+  <div class="g2"><div><label>Collection</label><select data-k="cat">${data.cats.map(c=>`<option value="${c.id}"${c.id===p.cat?" selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+  <div><label>Name</label><input data-k="name" value="${esc(p.name)}"></div></div>
+  <div class="g2"><div><label>Price ($)</label><input data-k="price" type="number" min="0" step="0.01" value="${esc(p.price)}"></div>
+  <div><label>How many do you have?</label><input data-k="qty" type="number" min="0" step="1" value="${esc(p.qty)}"></div></div>
+  <label>Details (one per line: fabric, what is included, sizing, care)</label><textarea data-k="details" rows="4">${esc((p.details||[]).join("\n"))}</textarea>
+  <label>Payment link (Stripe or Square, optional)</label><input data-k="payLink" value="${esc(p.payLink)}">
+  <div class="g2"><div><label>Photo</label><input data-k="file" type="file" accept="image/*"></div>
+  <div><label>Which part of the photo to show</label><select data-k="pos">${POS.map(o=>`<option${o===(p.pos||"center")?" selected":""}>${o}</option>`).join("")}</select></div></div>
+  <div class="btns" style="margin-top:14px"><button class="btn ghost dark" type="button" data-del>Remove this piece</button></div>
+ </div></div>`}
+const draw=()=>{$("#plist").innerHTML=data.products.length?data.products.map(card).join(""):'<p class="note">No pieces yet. Press "Add a piece".</p>'};
+$("#add").onclick=()=>{data.products.push({cat:data.cats[0].id,name:"",price:"",qty:1,pos:"center",image:"",details:[],payLink:"",hidden:true});draw();say("New piece added. It stays hidden until you tick Show on website.")};
+const upd=(el,fn)=>{const c=el.closest(".pc");if(c)fn(data.products[+c.dataset.i],c)};
+$("#plist").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="file")return;upd(e.target,(p,c)=>{
+ if(k==="show"){p.hidden=!e.target.checked;c.classList.toggle("off",p.hidden)}
+ else if(k==="details")p.details=e.target.value.split("\n").map(s=>s.trim()).filter(Boolean);
+ else if(k==="price"||k==="qty")p[k]=e.target.value===""?"":+e.target.value;
+ else p[k]=e.target.value})});
+$("#plist").addEventListener("change",async e=>{if(e.target.dataset.k!=="file"||!e.target.files[0])return;
+ try{const b=await shrink(e.target.files[0]);upd(e.target,(p,c)=>{blobs.set(p,b);$(".ph",c).style.backgroundImage=`url('${URL.createObjectURL(b)}')`;$(".ph",c).textContent=""});say("Photo ready. It uploads when you press Publish.")}
+ catch(x){say("That photo could not be read. Try a JPG or PNG.","err")}});
+$("#plist").addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;upd(e.target,p=>{if(confirm("Remove "+(p.name||"this piece")+" from the list?")){data.products.splice(data.products.indexOf(p),1);draw()}})});
+async function shrink(file){const bm=await createImageBitmap(file,{imageOrientation:"from-image"}),s=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+ c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+ return new Promise(r=>c.toBlob(r,"image/jpeg",.85))}
+
+// ---- save
+const slug=s=>(s||"piece").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"piece";
+function ready(){const bad=data.products.find(p=>!String(p.name).trim()||p.price===""||isNaN(p.price));
+ if(bad){say("Every piece needs a name and a price"+(bad.name?" ("+bad.name+")":"")+".","err");return false}
+ data.products.forEach(p=>{if(blobs.has(p)&&!p._path)p._path="images/shop/"+slug(p.name)+"-"+Date.now().toString(36)+".jpg"});return true}
+const clean=()=>JSON.stringify({cats:data.cats,products:data.products.map(({_path,...p})=>{if(_path)p.image=_path;if(!p.hidden)delete p.hidden;return p})},null,2);
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(b)});
+async function api(path,init={}){const c=conn();return fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path}`+(init.method==="PUT"?"":"?ref="+encodeURIComponent(c.branch)),{...init,headers:{Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"}})}
+async function put(path,content,msg){let sha;const r0=await api(path);if(r0.ok)sha=(await r0.json()).sha;else if(r0.status!==404)throw new Error(r0.status);
+ const r=await api(path,{method:"PUT",body:JSON.stringify({message:msg,content,branch:conn().branch,...(sha?{sha}:{})})});if(!r.ok)throw new Error(r.status)}
+$("#pub").onclick=async()=>{const c=conn();
+ if(!c.owner||!c.repo||!c.token){$("#conn").open=true;return say("Fill in the connection details first (step 1).","err")}
+ if(!ready())return;$("#pub").disabled=true;say("Publishing…");
+ try{for(const p of data.products){if(blobs.has(p)){await put(p._path,await b64(blobs.get(p)),"Add photo: "+p.name);p.image=p._path;blobs.delete(p);delete p._path}}
+  await put("data/products.json",btoa(unescape(encodeURIComponent(clean()))),"Update collections");
+  say("Published! Your site updates in a minute or two.","ok")}
+ catch(x){say(["401","403"].includes(x.message)?"GitHub said no. Check the token and that it has Contents: Read and write.":x.message==="404"?"Repository not found. Check the username, repository name and branch.":"Something went wrong ("+x.message+"). Nothing is lost; try again.","err")}
+ finally{$("#pub").disabled=false}};
+const save=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+$("#dl").onclick=()=>{if(!ready())return;
+ data.products.forEach(p=>{if(blobs.has(p))save(blobs.get(p),p._path.split("/").pop())});
+ setTimeout(()=>save(new Blob([clean()],{type:"application/json"}),"products.json"),400);
+ say("Downloaded. On GitHub, upload products.json into the data folder and the photos into images/shop.","ok")};
+
+// ---- start: load what is live now
+fetch("data/products.json?"+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(Array.isArray(d.cats)&&d.cats.length)data.cats=d.cats;data.products=d.products||[];draw()}).catch(()=>{draw();say("Could not load the current list, so you are starting empty.","err")});
+</script>
+</body>
+</html>

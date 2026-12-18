@@ -22,28 +22,49 @@
 <header><div class="wrap">
  <a class="brand" href="#home"><img src="images/logo-light.png" alt="" width="44" height="44"><span class="logo">Ethereal Designs</span></a>
  <nav id="tabs" aria-label="Main">
-  <a href="#home">Home</a><a href="#shop">Shop</a><a href="#services">Services</a><a href="#rent">Rentals</a><a href="#reviews">Reviews</a><a href="#book">Book</a><a href="#contact">Contact</a>
+  <a href="#home">Home</a><a href="#shop">Collections</a><a href="#services">Services</a><a href="#rent">Rentals</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a>
  </nav>
+ <a class="btn cta" href="#book">Book a consultation</a>
 </div></header>
 
 <main>
-<section class="panel hero on" id="home"><div class="wrap">
- <div class="hero-logo"><img id="founder-img" src="images/logo-dark.jpeg" alt="Ethereal Designs logo"></div>
- <div class="intro">
-  <h1>Meet the Founder</h1>
-  <p class="who">Alice Innocent | Founder &amp; Creative Director</p>
-  <p>Ethereal Designs was born from my love for fashion, creativity, and the beauty of my Burundian and Rwandan heritage.</p>
-  <p>What started as a passion for traditional attire has grown into something close to my heart: a space where I can celebrate our culture while bringing a fresh, elegant touch to the traditions we cherish.</p>
-  <p>Through every design, my hope is to help others feel beautiful, confident, and proud of where they come from. For me, Ethereal Designs is more than fashion. It’s a way of honoring our roots, expressing individuality, and keeping our traditions alive for generations to come.</p>
-  <p class="sign">With love, Alice.</p>
-  <div class="btns"><a class="btn gold" href="#shop">Shop the collection</a><a class="btn ghost" href="#book">Book with me</a></div>
+<!-- HOME -->
+<section class="panel on" id="home">
+ <div class="stage">
+  <div class="wrap stage-in"><div class="stage-txt">
+   <h1>Rooted in culture. Refined by creativity.</h1>
+   <p>Traditional Burundian and Rwandan attire to shop, rent and design.</p>
+   <div class="btns"><a class="btn light" href="#book">Book a consultation</a><a class="btn ghost" href="#shop">Shop now</a></div>
+  </div></div>
+  <div class="hero-logo"><img src="images/logo-dark.jpeg" alt="Ethereal Designs logo"></div>
  </div>
-</div>
-<div class="film" id="film" hidden><div class="wrap"><h2>Watch</h2><div class="frame" id="frame"></div></div></div>
+ <div class="feat"><div class="wrap">
+  <h2>Featured work</h2>
+  <p class="lead">A look at some of the weddings, ceremonies and wedding parties I have had the joy of dressing.</p>
+  <div class="featgrid" id="feat"></div>
+  <div class="btns center"><a class="btn" href="#about">About the brand</a><a class="btn ghost" href="#portfolio">View full portfolio</a></div>
+ </div></div>
+ <div class="film" id="film" hidden><div class="wrap"><h2>Watch</h2><div class="frame" id="frame"></div></div></div>
 </section>
 
+<!-- ABOUT THE BRAND (opened from the Home button) -->
+<section class="panel" id="about"><div class="wrap">
+ <h2>About the brand</h2>
+ <div class="abt">
+  <img id="founder-img" src="images/logo-dark.jpeg" alt="Ethereal Designs logo">
+  <div>
+   <p class="who">Alice Innocent | Founder &amp; Creative Director</p>
+   <p>Ethereal Designs was born from my love for fashion, creativity, and the beauty of my Burundian and Rwandan heritage.</p>
+   <p>What started as a passion for traditional attire has grown into something close to my heart: a space where I can celebrate our culture while bringing a fresh, elegant touch to the traditions we cherish.</p>
+   <p>Through every design, my hope is to help others feel beautiful, confident, and proud of where they come from. For me, Ethereal Designs is more than fashion. It’s a way of honoring our roots, expressing individuality, and keeping our traditions alive for generations to come.</p>
+   <p class="sign">With love, Alice.</p>
+   <div class="btns"><a class="btn" href="#book">Book a consultation</a><a class="btn ghost" href="#shop">Shop now</a></div>
+  </div>
+ </div>
+</div></section>
+
 <section class="panel" id="shop"><div class="wrap">
- <h2>The shop</h2>
+ <h2>Ethereal Collections</h2>
  <p class="lead">Choose a collection. Checkout is secure, and you can add your shipping address and pay for shipping at the payment step.</p>
  <div class="grid cats" id="cats"></div>
  <div id="catview" hidden>
@@ -55,19 +76,38 @@
 
 <section class="panel alt" id="services"><div class="wrap">
  <h2>Services</h2>
- <p class="lead">Beyond creating and curating traditional looks, I help bring your whole vision together, from choosing colors to designing your outfit to making sure everyone is styled on the day.</p>
- <div class="grid">
-  <div class="card"><h3>Color palette curation</h3><p>Stuck between colors? I build a cohesive color story for your wedding, traditional ceremony or event that guides your bridal party, décor and attire.</p></div>
-  <div class="card"><h3>Outfit design and creative direction</h3><p>For Burundian and Rwandan traditional attire: silhouette, fabric combinations, beadwork, draping and detailing. For brides, grooms, bridal parties, sisters of the bride, family and guests.</p></div>
-  <div class="card"><h3>In-person dressing and styling</h3><p>On the big day I style your Imvutano or Mushanana, adjust drapes and accessories, and make sure you and your entourage look polished.</p></div>
- </div>
+ <p class="lead">Ethereal Designs is expanding! Beyond creating and curating traditional looks, I now offer personalized services to help bring your entire vision together, from choosing your colors to designing your look and making sure everything is perfectly styled on your special day. Open a service to read more, then book a consultation right from it.</p>
+ <details class="svc" name="svc"><summary>Color palette curation</summary><div class="svc-body">
+  <p>Stuck between colors? Have a few shades you love but aren’t sure how to bring them together?</p>
+  <p>Ethereal Designs now offers personalized color palette curation for weddings, traditional ceremonies, and special events.</p>
+  <p>I’ll help you create a cohesive color story that complements your vision and can guide the colors for your bridal party, décor, traditional attire, and overall event aesthetic.</p>
+  <button class="btn" type="button" data-svc="Color palette curation">Book a consultation for this</button>
+ </div></details>
+ <details class="svc" name="svc"><summary>Traditional outfit design &amp; creative direction</summary><div class="svc-body">
+  <p>Already have your colors but need help bringing your traditional outfit to life?</p>
+  <p>Ethereal Designs now offers design and creative direction services for Burundian and Rwandan traditional attire.</p>
+  <p>From the silhouette and fabric combinations to beadwork, draping, detailing, and coordinating your entourage, I’ll work with you to develop a look that feels intentional, beautiful, and uniquely yours.</p>
+  <p>And this service isn’t only for brides! Brides • Grooms • Bridal Parties • Sisters of the Bride • Family Members • Wedding Guests. Everyone is welcome.</p>
+  <button class="btn" type="button" data-svc="Traditional outfit design & creative direction">Book a consultation for this</button>
+ </div></details>
+ <details class="svc" name="svc"><summary>In-person dressing &amp; styling</summary><div class="svc-body">
+  <p>On your big day, the last thing you should be worried about is whether everything is sitting, draping, and fitting the way it should.</p>
+  <p>Ethereal Designs now offers in-person dressing and styling assistance. Sit back and enjoy your moment while I make sure you, and your entourage, look polished, coordinated, and event-ready.</p>
+  <p>From properly styling your Imvutano/Mushanana to adjusting drapes, accessories, and those final details, I’ll be there to make sure the vision comes together beautifully.</p>
+  <button class="btn" type="button" data-svc="In-person dressing & styling">Book a consultation for this</button>
+ </div></details>
 </div></section>
 
 <section class="panel" id="rent"><div class="wrap">
  <h2>Outfit rentals</h2>
- <p class="lead">Build your whole order in one place: groomsmen outfits and the groom / best man outfit. Choose the outfit and how many you need, pick your event date, and send it. Nothing is charged yet. I check availability, and once your order is approved you will get an email with a secure payment link.</p>
+ <p class="lead">Build your whole order in one place: the groom / bestman set and groomsmen sets. Every set includes sandals, accessories, and a stick. Choose the set and how many you need, pick your event date, and send it. Nothing is charged yet. I check availability, and once your order is approved you will get an email with a secure payment link.</p>
  <form id="f-rental">
   <div id="rental-items"></div>
+  <div class="rextra">
+   <label for="r-extra">Need more than what is available?</label>
+   <textarea id="r-extra" rows="2" placeholder="Tell me which set and how many extra outfits you need"></textarea>
+   <p class="note">I will review your request along with your order. Your card is only charged after everything is approved.</p>
+  </div>
   <div class="book">
    <div class="cal" id="cal-rental"></div>
    <div>
@@ -83,23 +123,27 @@
  </form>
 </div></section>
 
-<section class="panel alt" id="reviews"><div class="wrap">
- <h2>Reviews</h2>
- <p class="lead">Kind words from our brides, grooms and wedding parties.</p>
- <div class="grid" id="revlist"></div>
- <div class="btns"><a class="btn gold" id="revlink" href="#" target="_blank" rel="noopener" hidden>Review us on Google</a></div>
- <h3 class="rgh">Share your experience</h3>
- <form id="f-review">
-  <label for="v-name">Your name</label><input id="v-name" required autocomplete="name">
-  <label for="v-stars">Rating</label>
-  <select id="v-stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
-  <label for="v-text">Your review</label><textarea id="v-text" rows="4" required></textarea>
-  <p class="note">Reviews appear on this page after I read them.</p>
-  <button class="btn" type="submit">Send review</button>
- </form>
+<section class="panel" id="portfolio"><div class="wrap">
+ <h2>Portfolio</h2>
+ <p class="lead">A look back at the brides, grooms and wedding parties I have had the joy of dressing.</p>
+ <div class="gal" id="gal"></div>
+ <div class="revwrap" id="reviews">
+  <h3 class="rgh">Client reviews</h3>
+  <div class="grid" id="revlist"></div>
+  <div class="btns"><a class="btn gold" id="revlink" href="#" target="_blank" rel="noopener" hidden>Review us on Google</a></div>
+  <h3 class="rgh">Share your experience</h3>
+  <form id="f-review">
+   <label for="v-name">Your name</label><input id="v-name" required autocomplete="name">
+   <label for="v-stars">Rating</label>
+   <select id="v-stars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>
+   <label for="v-text">Your review</label><textarea id="v-text" rows="4" required></textarea>
+   <p class="note">Reviews appear on this page after I read them.</p>
+   <button class="btn" type="submit">Send review</button>
+  </form>
+ </div>
 </div></section>
 
-<section class="panel" id="book"><div class="wrap">
+<section class="panel alt" id="book"><div class="wrap">
  <h2>Book a consultation</h2>
  <p class="lead">Pick a date and time for a one-on-one consultation about your colors, outfits or styling.</p>
  <div class="book">
@@ -107,7 +151,7 @@
   <form id="f-consult">
    <label>Time</label><div class="slots" id="slots-consult"></div>
    <label for="c-type">What do you need help with?</label>
-   <select id="c-type"><option>Color palette</option><option>Outfit design</option><option>Dressing and styling</option><option>Not sure yet</option></select>
+   <select id="c-type"><option>Color palette curation</option><option>Traditional outfit design &amp; creative direction</option><option>In-person dressing &amp; styling</option><option>Not sure yet</option></select>
    <label for="c-name">Full name</label><input id="c-name" required autocomplete="name">
    <label for="c-email">Email</label><input id="c-email" type="email" required autocomplete="email">
    <label for="c-notes">Event date and ideas</label><textarea id="c-notes" rows="3"></textarea>
@@ -118,7 +162,7 @@
  </div>
 </div></section>
 
-<section class="panel alt" id="contact"><div class="wrap">
+<section class="panel" id="contact"><div class="wrap">
  <h2>Say hello</h2>
  <p class="lead">Questions about sizing, shipping or your event? Send me a message, or find me on social media.</p>
  <div class="btns">
