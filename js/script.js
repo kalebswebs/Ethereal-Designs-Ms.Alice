@@ -34,10 +34,9 @@ const CONFIG = {
 /* Portfolio (past work). image = photo, or video = "videos/portfolio/clip.mp4". caption optional.
    feature:true = also shows under "Featured work" on the Home page. */
 const PORTFOLIO = [
-  {image:"images/portfolio/white-gold-bride.jpg", caption:"", feature:true},
-  {image:"images/portfolio/blue-bridal-party.jpg", caption:"", feature:false},
-  {image:"images/portfolio/champagne-gold-styling.jpg", caption:"", feature:true},
-  {image:"images/portfolio/champagne-groomsman.jpg", caption:"", feature:true}
+  {image:"images/shop/white-gold-set.jpg", caption:"", feature:true},
+  {image:"images/shop/champagne-gold-set.jpg", caption:"", feature:true},
+  {image:"images/shop/royal-blue-set.jpg", caption:"", feature:true}
 ];
 /* Shop collections. image = optional cover photo (blank = uses the first product photo). */
 const CATS = [
@@ -50,8 +49,8 @@ const CATS = [
    inStock:false shows "Out of stock". pos = which part of the photo to keep, e.g. "center top". payLink = Stripe/Square payment link (can collect shipping). */
 const PRODUCTS = [
   {cat:"bridal", name:"Sample bridal set", price:350, inStock:true, pos:"center top", image:"images/shop/champagne-gold-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""},
-  {cat:"guest", name:"Sample guest set", price:120, inStock:true, pos:"center", image:"images/shop/royal-blue-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""},
-  {cat:"men", name:"Sample men's set", price:150, inStock:true, pos:"center top", image:"images/shop/white-gold-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""}
+  {cat:"guest", name:"Sample guest set", price:120, inStock:true, pos:"center top", image:"images/shop/white-gold-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""},
+  {cat:"men", name:"Sample men's set", price:150, inStock:true, pos:"center", image:"images/shop/royal-blue-set.jpg", details:["Fabric: add here","Includes: add here","Sizing: add here"], payLink:""}
 ];
 /* Reviews you have approved. Add one per line: {name:"Name", stars:5, text:"Their words"} */
 const REVIEWS = [];
@@ -78,7 +77,7 @@ if((CONFIG.video||CONFIG.youtubeId)&&$("#frame")&&$("#film")){
 // Floating logo tilts toward the cursor
 (()=>{const hero=$(".stage"),img=$(".stage .hero-logo img");
  if(!hero||!img||matchMedia("(prefers-reduced-motion:reduce)").matches||!matchMedia("(hover:hover)").matches)return;
- hero.addEventListener("mousemove",e=>{const r=img.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ hero.addEventListener("mousemove",e=>{const r=img.getBoundingClientRect(),cl=v=>Math.max(-.5,Math.min(.5,v)),x=cl((e.clientX-r.left)/r.width-.5),y=cl((e.clientY-r.top)/r.height-.5);
   img.style.setProperty("--ry",(x*16).toFixed(1)+"deg");img.style.setProperty("--rx",(-y*16).toFixed(1)+"deg")});
  hero.addEventListener("mouseleave",()=>{img.style.setProperty("--ry","0deg");img.style.setProperty("--rx","0deg")});
 })();

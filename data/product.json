@@ -1,0 +1,68 @@
+{
+  "cats": [
+    {
+      "id": "bridal",
+      "name": "Bridal Collection",
+      "image": ""
+    },
+    {
+      "id": "guest",
+      "name": "Bridesmaids / Guest",
+      "image": ""
+    },
+    {
+      "id": "men",
+      "name": "Men's Traditional Wear",
+      "image": ""
+    },
+    {
+      "id": "acc",
+      "name": "Accessories",
+      "image": ""
+    }
+  ],
+  "products": [
+    {
+      "cat": "bridal",
+      "name": "Sample bridal set",
+      "price": 350,
+      "qty": 1,
+      "pos": "center top",
+      "image": "images/shop/champagne-gold-set.jpg",
+      "details": [
+        "Fabric: add here",
+        "Includes: add here",
+        "Sizing: add here"
+      ],
+      "payLink": ""
+    },
+    {
+      "cat": "guest",
+      "name": "Sample guest set",
+      "price": 120,
+      "qty": 1,
+      "pos": "center top",
+      "image": "images/shop/white-gold-set.jpg",
+      "details": [
+        "Fabric: add here",
+        "Includes: add here",
+        "Sizing: add here"
+      ],
+      "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Sample men's set",
+      "price": 150,
+      "qty": 1,
+      "pos": "center",
+      "image": "images/shop/royal-blue-set.jpg",
+      "details": [
+        "Fabric: add here",
+        "Includes: add here",
+        "Sizing: add here"
+      ],
+      "payLink": ""
+    }
+  ]
+}

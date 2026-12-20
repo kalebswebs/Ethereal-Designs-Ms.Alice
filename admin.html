@@ -4,44 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Back office | Ethereal Designs</title>
+<title>Add your pictures | Ethereal Designs</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/theme.css">
 <style>
-.adm{max-width:900px;margin:0 auto;padding:40px 22px 120px}
-.adm h1{font-size:clamp(36px,6vw,52px);margin-bottom:8px}
-.adm h2{font-size:34px;margin:34px 0 14px}.adm h2::after{display:none}
-.adm .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:16px}
-.adm .box>summary{font:500 24px var(--serif);cursor:pointer;color:var(--ink)}
+.adm{max-width:860px;margin:0 auto;padding:36px 22px 130px}
+.adm h1{font-size:clamp(36px,7vw,54px);margin-bottom:10px}
 .adm label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.sr{position:absolute;left:-9999px}
+.addbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0 6px}
+.addbar select{width:auto;min-width:220px;flex:1;max-width:320px}
+.btn.big{padding:16px 30px;font-size:18px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.pc{display:grid;grid-template-columns:150px 1fr;gap:20px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
-.ph{aspect-ratio:4/5;border-radius:8px;background:var(--mist) center/cover;display:grid;place-items:center;font-size:14px;color:var(--soft);text-align:center}
-.pc.off{opacity:.65}
-.chk{display:flex!important;align-items:center;gap:8px;font-weight:600}.chk input{width:auto}
+.pc{display:grid;grid-template-columns:140px 1fr;gap:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin:18px 0}
+.ph{aspect-ratio:4/5;border-radius:8px;background:var(--mist) center/cover;display:grid;place-items:center;font-size:14px;color:var(--soft)}
+.pc.off{opacity:.7}
+.chk{display:flex!important;align-items:center;gap:8px}.chk input{width:auto}
+.more{margin-top:12px}.more summary{font-weight:600;cursor:pointer}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-top:40px}
+.box>summary{font:500 22px var(--serif);cursor:pointer}
+.warn{background:#fff;border-left:4px solid var(--maroon);padding:14px 18px;margin:16px 0}
 .pubbar{position:fixed;left:0;right:0;bottom:0;background:rgba(246,241,231,.97);border-top:1px solid var(--line);padding:12px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:30}
 #msg{font-size:15px;color:var(--soft);flex:1;min-width:200px}#msg.err{color:var(--bad);font-weight:600}#msg.ok{color:var(--maroon);font-weight:600}
-@media(max-width:640px){.pc{grid-template-columns:1fr}.ph{max-width:160px}.g2{grid-template-columns:1fr}}
+@media(max-width:640px){.pubbar .btn.ghost{display:none}.pc{grid-template-columns:1fr}.ph{max-width:150px}.g2{grid-template-columns:1fr}.addbar select{max-width:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="index.html"><img src="images/logo-light.png" alt="" width="44" height="44"><span class="logo">Ethereal Designs</span></a><span>Back office</span></div></header>
 <main class="adm">
- <h1>Back office</h1>
- <p class="lead">Add the pieces you have, with photos, prices and how many are available. Leave a piece unticked under "Show on website" until you are ready to show it. Nothing changes on your live site until you press Publish.</p>
+ <h1>Add your pictures</h1>
+ <p class="lead">1. Choose a collection and press <b>Add pictures</b>. 2. Type a name and price for each one. 3. Press <b>Publish to website</b>. Your website updates in a minute or two.</p>
+ <div class="warn" id="notconn" hidden>This page is not connected to your website yet. Open the setup link you were sent, or fill in the box called "Connection" at the bottom of this page.</div>
+ <div class="addbar">
+  <label class="sr" for="addcat">Collection</label><select id="addcat"></select>
+  <button class="btn big" type="button" id="addbtn">+ Add pictures</button>
+  <input id="addfiles" type="file" accept="image/*" multiple hidden>
+ </div>
+ <p class="note">Pieces without a name and price are kept hidden from your website until you finish them.</p>
+ <div id="plist"></div>
 
- <details class="box" id="conn" open><summary>1. Connect to your website (one time)</summary>
-  <p class="note">Publishing saves your changes straight to your GitHub site. Create a token at GitHub &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens. Choose "Only select repositories" (just your website), and set <b>Contents</b> to Read and write. The token stays on this device only. Anyone can open this page, but nobody can change your site without your token.</p>
+ <details class="box" id="conn"><summary>Connection</summary>
+  <p class="note">Set up once by whoever built your website. Publishing saves changes straight to your GitHub site using a token (a long code from GitHub: Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens, for your website only, with Contents set to Read and write). The token stays on this device.</p>
   <div class="g2"><div><label for="g-owner">GitHub username</label><input id="g-owner" autocomplete="off"></div><div><label for="g-repo">Repository name</label><input id="g-repo" autocomplete="off"></div></div>
   <div class="g2"><div><label for="g-branch">Branch</label><input id="g-branch" value="main" autocomplete="off"></div><div><label for="g-token">Token</label><input id="g-token" type="password" autocomplete="off"></div></div>
-  <div class="btns" style="margin-top:14px"><button class="btn" type="button" id="save">Save on this device</button><button class="btn ghost dark" type="button" id="forget">Forget token</button></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" type="button" id="save">Save on this device</button><button class="btn ghost dark" type="button" id="mklink">Make a setup link for my client</button><button class="btn ghost dark" type="button" id="forget">Forget token</button></div>
+  <div id="linkbox" hidden><label for="link">Send this link only to your client. Opening it connects their device in one tap.</label><input id="link" readonly></div>
  </details>
-
- <h2>2. Your pieces</h2>
- <div id="plist"></div>
- <button class="btn" type="button" id="add">+ Add a piece</button>
 </main>
 <div class="pubbar"><button class="btn" type="button" id="pub">Publish to website</button><button class="btn ghost dark" type="button" id="dl">Download files instead</button><span id="msg" role="status"></span></div>
 
@@ -49,36 +59,48 @@
 const $=(s,r=document)=>r.querySelector(s);
 const LS="ethereal-admin",POS=["center","center top","center bottom","left top","right top"];
 let data={cats:[{id:"bridal",name:"Bridal Collection"},{id:"guest",name:"Bridesmaids / Guest"},{id:"men",name:"Men's Traditional Wear"},{id:"acc",name:"Accessories"}],products:[]};
-const blobs=new WeakMap();
+const blobs=new WeakMap(),prevs=new WeakMap();
 const say=(t,c="")=>{const m=$("#msg");m.textContent=t;m.className=c};
 
-// ---- connection settings (saved only in this browser)
+// ---- connection (kept only in this browser). A setup link (#setup=...) fills it in one tap.
 const guess=()=>{const h=location.hostname,m=h.match(/^(.+)\.github\.io$/);if(!m)return{};const seg=location.pathname.split("/")[1];return{owner:m[1],repo:seg&&!seg.endsWith(".html")?seg:h}};
+if(location.hash.startsWith("#setup=")){try{const s=JSON.parse(atob(decodeURIComponent(location.hash.slice(7))));if(s.owner&&s.repo&&s.token){localStorage.setItem(LS,JSON.stringify(s));history.replaceState(null,"",location.pathname);setTimeout(()=>say("You are connected. You can start adding pictures.","ok"),50)}}catch(e){}}
 const saved=JSON.parse(localStorage.getItem(LS)||"{}"),g=guess();
 $("#g-owner").value=saved.owner||g.owner||"";$("#g-repo").value=saved.repo||g.repo||"";$("#g-branch").value=saved.branch||"main";$("#g-token").value=saved.token||"";
-if(saved.token)$("#conn").open=false;
 const conn=()=>({owner:$("#g-owner").value.trim(),repo:$("#g-repo").value.trim(),branch:$("#g-branch").value.trim()||"main",token:$("#g-token").value.trim()});
-$("#save").onclick=()=>{localStorage.setItem(LS,JSON.stringify(conn()));say("Saved on this device.","ok")};
-$("#forget").onclick=()=>{localStorage.removeItem(LS);$("#g-token").value="";say("Token removed from this device.","ok")};
+const isConn=()=>{const c=conn();return c.owner&&c.repo&&c.token};
+if(!isConn()){$("#notconn").hidden=false;$("#conn").open=true}
+$("#save").onclick=()=>{localStorage.setItem(LS,JSON.stringify(conn()));$("#notconn").hidden=isConn();say("Saved on this device.","ok")};
+$("#forget").onclick=()=>{localStorage.removeItem(LS);$("#g-token").value="";$("#notconn").hidden=false;say("Token removed from this device.","ok")};
+$("#mklink").onclick=async()=>{if(!isConn())return say("Fill in the connection details first.","err");
+ const u=location.origin+location.pathname+"#setup="+encodeURIComponent(btoa(JSON.stringify(conn())));$("#link").value=u;$("#linkbox").hidden=false;$("#link").select();
+ try{await navigator.clipboard.writeText(u);say("Setup link copied. Send it privately to your client.","ok")}catch(e){say("Copy the link below and send it privately to your client.","ok")}};
 
-// ---- list of pieces
+// ---- pieces
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-function card(p,i){return `<div class="pc${p.hidden?' off':''}" data-i="${i}">
- <div class="ph"${p.image?` style="background-image:url('${p.image}')"`:""}>${p.image?"":"No photo yet"}</div>
+const catOpts=sel=>data.cats.map(c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
+function card(p,i){const pv=prevs.get(p)||p.image;return `<div class="pc${p.hidden?' off':''}" data-i="${i}">
+ <div class="ph"${pv?` style="background-image:url('${pv}')"`:""}>${pv?"":"No photo"}</div>
  <div>
+  <div class="g2"><div><label>Name</label><input data-k="name" value="${esc(p.name)}" placeholder="For example: Royal blue bridesmaid dress"></div>
+  <div><label>Collection</label><select data-k="cat">${catOpts(p.cat)}</select></div></div>
+  <div class="g2"><div><label>Price ($)</label><input data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(p.price)}"></div>
+  <div><label>How many do you have?</label><input data-k="qty" type="number" inputmode="numeric" min="0" step="1" value="${esc(p.qty)}"></div></div>
   <label class="chk"><input type="checkbox" data-k="show"${p.hidden?"":" checked"}> Show on website</label>
-  <div class="g2"><div><label>Collection</label><select data-k="cat">${data.cats.map(c=>`<option value="${c.id}"${c.id===p.cat?" selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
-  <div><label>Name</label><input data-k="name" value="${esc(p.name)}"></div></div>
-  <div class="g2"><div><label>Price ($)</label><input data-k="price" type="number" min="0" step="0.01" value="${esc(p.price)}"></div>
-  <div><label>How many do you have?</label><input data-k="qty" type="number" min="0" step="1" value="${esc(p.qty)}"></div></div>
-  <label>Details (one per line: fabric, what is included, sizing, care)</label><textarea data-k="details" rows="4">${esc((p.details||[]).join("\n"))}</textarea>
-  <label>Payment link (Stripe or Square, optional)</label><input data-k="payLink" value="${esc(p.payLink)}">
-  <div class="g2"><div><label>Photo</label><input data-k="file" type="file" accept="image/*"></div>
-  <div><label>Which part of the photo to show</label><select data-k="pos">${POS.map(o=>`<option${o===(p.pos||"center")?" selected":""}>${o}</option>`).join("")}</select></div></div>
+  <details class="more"><summary>More options</summary>
+   <label>Details (one per line: fabric, what is included, sizing, care)</label><textarea data-k="details" rows="4">${esc((p.details||[]).join("\n"))}</textarea>
+   <label>Payment link (Stripe or Square, optional)</label><input data-k="payLink" value="${esc(p.payLink)}">
+   <div class="g2"><div><label>Change photo</label><input data-k="file" type="file" accept="image/*"></div>
+   <div><label>Part of the photo to show</label><select data-k="pos">${POS.map(o=>`<option${o===(p.pos||"center")?" selected":""}>${o}</option>`).join("")}</select></div></div>
+  </details>
   <div class="btns" style="margin-top:14px"><button class="btn ghost dark" type="button" data-del>Remove this piece</button></div>
  </div></div>`}
-const draw=()=>{$("#plist").innerHTML=data.products.length?data.products.map(card).join(""):'<p class="note">No pieces yet. Press "Add a piece".</p>'};
-$("#add").onclick=()=>{data.products.push({cat:data.cats[0].id,name:"",price:"",qty:1,pos:"center",image:"",details:[],payLink:"",hidden:true});draw();say("New piece added. It stays hidden until you tick Show on website.")};
+const draw=()=>{$("#addcat").innerHTML=catOpts($("#addcat").value);$("#plist").innerHTML=data.products.length?data.products.map(card).join(""):'<p class="note">Nothing here yet. Press "Add pictures" to start.</p>'};
+$("#addbtn").onclick=()=>$("#addfiles").click();
+$("#addfiles").onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;say("Preparing your photos…");const made=[];
+ for(const f of fs){try{const b=await shrink(f),p={cat:$("#addcat").value,name:"",price:"",qty:1,pos:"center",image:"",details:[],payLink:""};blobs.set(p,b);prevs.set(p,URL.createObjectURL(b));made.push(p)}catch(x){}}
+ e.target.value="";data.products.unshift(...made);draw();
+ say(made.length?made.length+" photo"+(made.length>1?"s":"")+" added at the top. Type a name and price for each, then press Publish.":"Those photos could not be read. Try JPG or PNG.",made.length?"ok":"err")};
 const upd=(el,fn)=>{const c=el.closest(".pc");if(c)fn(data.products[+c.dataset.i],c)};
 $("#plist").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="file")return;upd(e.target,(p,c)=>{
  if(k==="show"){p.hidden=!e.target.checked;c.classList.toggle("off",p.hidden)}
@@ -86,35 +108,33 @@ $("#plist").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="
  else if(k==="price"||k==="qty")p[k]=e.target.value===""?"":+e.target.value;
  else p[k]=e.target.value})});
 $("#plist").addEventListener("change",async e=>{if(e.target.dataset.k!=="file"||!e.target.files[0])return;
- try{const b=await shrink(e.target.files[0]);upd(e.target,(p,c)=>{blobs.set(p,b);$(".ph",c).style.backgroundImage=`url('${URL.createObjectURL(b)}')`;$(".ph",c).textContent=""});say("Photo ready. It uploads when you press Publish.")}
+ try{const b=await shrink(e.target.files[0]);upd(e.target,(p,c)=>{blobs.set(p,b);const u=URL.createObjectURL(b);prevs.set(p,u);$(".ph",c).style.backgroundImage=`url('${u}')`;$(".ph",c).textContent=""});say("Photo ready. It uploads when you press Publish.")}
  catch(x){say("That photo could not be read. Try a JPG or PNG.","err")}});
-$("#plist").addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;upd(e.target,p=>{if(confirm("Remove "+(p.name||"this piece")+" from the list?")){data.products.splice(data.products.indexOf(p),1);draw()}})});
+$("#plist").addEventListener("click",e=>{if(!e.target.closest("[data-del]"))return;upd(e.target,p=>{if(confirm("Remove "+(p.name||"this piece")+"?")){data.products.splice(data.products.indexOf(p),1);draw()}})});
 async function shrink(file){const bm=await createImageBitmap(file,{imageOrientation:"from-image"}),s=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
  c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
  return new Promise(r=>c.toBlob(r,"image/jpeg",.85))}
 
-// ---- save
+// ---- saving
 const slug=s=>(s||"piece").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"piece";
-function ready(){const bad=data.products.find(p=>!String(p.name).trim()||p.price===""||isNaN(p.price));
- if(bad){say("Every piece needs a name and a price"+(bad.name?" ("+bad.name+")":"")+".","err");return false}
- data.products.forEach(p=>{if(blobs.has(p)&&!p._path)p._path="images/shop/"+slug(p.name)+"-"+Date.now().toString(36)+".jpg"});return true}
-const clean=()=>JSON.stringify({cats:data.cats,products:data.products.map(({_path,...p})=>{if(_path)p.image=_path;if(!p.hidden)delete p.hidden;return p})},null,2);
+const incomplete=p=>!String(p.name).trim()||p.price===""||isNaN(p.price);
+function ready(){data.products.forEach((p,i)=>{if(blobs.has(p)&&!p._path)p._path="images/shop/"+slug(p.name||"photo")+"-"+Date.now().toString(36)+i+".jpg"})}
+const clean=()=>JSON.stringify({cats:data.cats,products:data.products.map(({_path,...p})=>{if(_path)p.image=_path;if(p.hidden||incomplete(p))p.hidden=true;else delete p.hidden;return p})},null,2);
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(b)});
 async function api(path,init={}){const c=conn();return fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path}`+(init.method==="PUT"?"":"?ref="+encodeURIComponent(c.branch)),{...init,headers:{Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json"}})}
 async function put(path,content,msg){let sha;const r0=await api(path);if(r0.ok)sha=(await r0.json()).sha;else if(r0.status!==404)throw new Error(r0.status);
  const r=await api(path,{method:"PUT",body:JSON.stringify({message:msg,content,branch:conn().branch,...(sha?{sha}:{})})});if(!r.ok)throw new Error(r.status)}
-$("#pub").onclick=async()=>{const c=conn();
- if(!c.owner||!c.repo||!c.token){$("#conn").open=true;return say("Fill in the connection details first (step 1).","err")}
- if(!ready())return;$("#pub").disabled=true;say("Publishing…");
- try{for(const p of data.products){if(blobs.has(p)){await put(p._path,await b64(blobs.get(p)),"Add photo: "+p.name);p.image=p._path;blobs.delete(p);delete p._path}}
+$("#pub").onclick=async()=>{
+ if(!isConn()){$("#conn").open=true;$("#notconn").hidden=false;return say("Not connected yet. See the Connection box at the bottom.","err")}
+ ready();const held=data.products.filter(incomplete).length;$("#pub").disabled=true;say("Publishing…");
+ try{for(const p of data.products){if(blobs.has(p)){await put(p._path,await b64(blobs.get(p)),"Add photo");p.image=p._path;blobs.delete(p);delete p._path}}
   await put("data/products.json",btoa(unescape(encodeURIComponent(clean()))),"Update collections");
-  say("Published! Your site updates in a minute or two.","ok")}
- catch(x){say(["401","403"].includes(x.message)?"GitHub said no. Check the token and that it has Contents: Read and write.":x.message==="404"?"Repository not found. Check the username, repository name and branch.":"Something went wrong ("+x.message+"). Nothing is lost; try again.","err")}
+  say("Published! Your website updates in a minute or two."+(held?` (${held} piece${held>1?"s":""} without a name or price ${held>1?"are":"is"} saved but hidden.)`:""),"ok")}
+ catch(x){say(["401","403"].includes(x.message)?"GitHub said no. The token may have expired or is missing permission.":x.message==="404"?"Website not found. Check the connection details.":"Something went wrong ("+x.message+"). Nothing is lost; try again.","err")}
  finally{$("#pub").disabled=false}};
-const save=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()};
-$("#dl").onclick=()=>{if(!ready())return;
- data.products.forEach(p=>{if(blobs.has(p))save(blobs.get(p),p._path.split("/").pop())});
- setTimeout(()=>save(new Blob([clean()],{type:"application/json"}),"products.json"),400);
+const dlf=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+$("#dl").onclick=()=>{ready();data.products.forEach(p=>{if(blobs.has(p))dlf(blobs.get(p),p._path.split("/").pop())});
+ setTimeout(()=>dlf(new Blob([clean()],{type:"application/json"}),"products.json"),400);
  say("Downloaded. On GitHub, upload products.json into the data folder and the photos into images/shop.","ok")};
 
 // ---- start: load what is live now
