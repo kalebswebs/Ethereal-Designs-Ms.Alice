@@ -63,6 +63,119 @@
         "Sizing: add here"
       ],
       "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Black and white Burundian set",
+      "price": "",
+      "qty": 1,
+      "video": "videos/rent/burundian-black-white.mp4",
+      "details": [
+        "Includes sandals, accessories and a stick"
+      ],
+      "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Black and white Rwandan set",
+      "price": "",
+      "qty": 1,
+      "video": "videos/rent/rwandan-black-white.mp4",
+      "details": [
+        "Includes sandals, accessories and a stick"
+      ],
+      "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Green and white Rwandan groom set",
+      "price": "",
+      "qty": 1,
+      "video": "videos/rent/rwandan-green-white-groom.mp4",
+      "details": [
+        "Includes sandals, accessories and a stick"
+      ],
+      "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Green and white Rwandan groomsmen set",
+      "price": "",
+      "qty": 1,
+      "video": "videos/rent/rwandan-green-white-groomsmen.mp4",
+      "details": [
+        "Includes sandals, accessories and a stick"
+      ],
+      "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Champagne and brown Rwandan groom set",
+      "price": "",
+      "qty": 1,
+      "video": "videos/rent/rwandan-champagne-brown-groom.mp4",
+      "details": [
+        "Includes sandals, accessories and a stick"
+      ],
+      "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Champagne and brown Rwandan groomsmen set",
+      "price": "",
+      "qty": 1,
+      "video": "videos/rent/rwandan-champagne-brown-groomsmen.mp4",
+      "details": [
+        "Includes sandals, accessories and a stick"
+      ],
+      "payLink": ""
+    }
+  ],
+  "portfolio": [
+    {
+      "image": "images/shop/white-gold-set.jpg",
+      "caption": "",
+      "feature": true
+    },
+    {
+      "image": "images/shop/champagne-gold-set.jpg",
+      "caption": "",
+      "feature": true
+    },
+    {
+      "image": "images/shop/royal-blue-set.jpg",
+      "caption": "",
+      "feature": true
+    },
+    {
+      "video": "videos/rent/burundian-black-white.mp4",
+      "caption": "Black and white Burundian set",
+      "feature": false
+    },
+    {
+      "video": "videos/rent/rwandan-black-white.mp4",
+      "caption": "Black and white Rwandan set",
+      "feature": false
+    },
+    {
+      "video": "videos/rent/rwandan-green-white-groom.mp4",
+      "caption": "Green and white Rwandan groom set",
+      "feature": false
+    },
+    {
+      "video": "videos/rent/rwandan-green-white-groomsmen.mp4",
+      "caption": "Green and white Rwandan groomsmen set",
+      "feature": false
+    },
+    {
+      "video": "videos/rent/rwandan-champagne-brown-groom.mp4",
+      "caption": "Champagne and brown Rwandan groom set",
+      "feature": false
+    },
+    {
+      "video": "videos/rent/rwandan-champagne-brown-groomsmen.mp4",
+      "caption": "Champagne and brown Rwandan groomsmen set",
+      "feature": false
     }
   ]
 }
