@@ -1,0 +1,13 @@
+:root{--maroon:#3b0712;--maroon-d:#260309}
+a.btn[href="#book"],a.btn[href="#shop"]{text-transform:uppercase;letter-spacing:.06em}
+body:has(#home.on) footer{display:none}
+.stage-in{min-height:calc(100svh - 72px)}
+.stage-bg{left:auto;right:0;width:55%;object-position:center 25%}
+.stage::before{background:linear-gradient(90deg,#120d0a 0 44%,rgba(18,13,10,0) 68%)}
+.svc-body form{margin-top:14px;max-width:560px}
+@media(max-width:800px){
+ .stage-in{min-height:calc(100svh - 110px);align-items:flex-end;padding-bottom:30px}
+ .stage-bg{width:100%;object-position:center top}
+ .stage::before{background:linear-gradient(180deg,rgba(18,13,10,0) 45%,rgba(18,13,10,.95) 80%)}
+ .stage .hero-logo{display:none}
+}

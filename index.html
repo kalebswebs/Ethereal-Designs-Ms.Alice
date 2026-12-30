@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/updates.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -22,7 +23,7 @@
 <header><div class="wrap">
  <a class="brand" href="#home"><img src="images/logo-light.png" alt="" width="44" height="44"><span class="logo">Ethereal Designs</span></a>
  <nav id="tabs" aria-label="Main">
-  <a href="#home">Home</a><a href="#shop">Collections</a><a href="#services">Services</a><a href="#rent">Rentals</a><a href="#portfolio">Portfolio</a><a href="#contact">Contact</a>
+  <a href="#home">Home</a><a href="#about">About</a><a href="#shop">Collections</a><a href="#services">Services</a><a href="#rent">Rentals</a><a href="#portfolio">EtherealSights</a><a href="#contact">Contact</a>
  </nav>
  <a class="btn cta" href="#book">Book a consultation</a>
 </div></header>
@@ -31,20 +32,14 @@
 <!-- HOME -->
 <section class="panel on" id="home">
  <div class="stage">
-  <img class="stage-bg" src="images/shop/hero.jpg" alt="" onerror="this.style.display='none'">
+  <img class="stage-bg" src="images/shop/home-gold.jpg" alt="" onerror="this.style.display='none'">
   <div class="wrap stage-in"><div class="stage-txt">
    <h1>Rooted in culture. Refined by creativity.</h1>
-   <p>Traditional Burundian and Rwandan attire to shop, rent and design.</p>
    <div class="btns"><a class="btn light" href="#book">Book a consultation</a><a class="btn ghost" href="#shop">Shop now</a></div>
   </div></div>
   <div class="hero-logo"><img src="images/logo-dark.jpeg" alt="Ethereal Designs logo"></div>
  </div>
- <div class="feat"><div class="wrap">
-  <h2>Featured work</h2>
-  <p class="lead">A look at some of the weddings, ceremonies and wedding parties I have had the joy of dressing.</p>
-  <div class="featgrid" id="feat"></div>
-  <div class="btns center"><a class="btn" href="#about">About the brand</a><a class="btn ghost" href="#portfolio">View full portfolio</a></div>
- </div></div>
+ <div id="feat" hidden></div>
  <div class="film" id="film" hidden><div class="wrap"><h2>Watch</h2><div class="frame" id="frame"></div></div></div>
 </section>
 
@@ -97,11 +92,18 @@
   <p>From properly styling your Imvutano/Mushanana to adjusting drapes, accessories, and those final details, I’ll be there to make sure the vision comes together beautifully.</p>
   <button class="btn" type="button" data-svc="In-person dressing & styling">Book a consultation for this</button>
  </div></details>
+ <details class="svc" name="svc"><summary>Custom Order &amp; Quote Request</summary><div class="svc-body" data-quote>
+  <p>Already have a vision in mind? This service is ideal for clients who have a clear design concept and do not require additional design or styling services.</p>
+  <p>Share your inspiration, preferred colors, fabrics, and desired details with us. We will work closely with you to discuss your vision, understand your expectations, and ensure we are aligned on every detail before moving forward.</p>
+  <p>Once the design specifications and requirements are confirmed, you will receive a personalized quote. Upon your approval, a secure payment link will be provided to proceed with your order.</p>
+ </div></details>
 </div></section>
 
 <section class="panel" id="rent"><div class="wrap">
- <h2>Outfit rentals</h2>
- <p class="lead">Build your whole order in one place: the groom / bestman set and groomsmen sets. Every set includes sandals, accessories, and a stick. Choose the set and how many you need, pick your event date, and send it. Nothing is charged yet. I check availability, and once your order is approved you will get an email with a secure payment link.</p>
+ <h2>IMBEGA RENTALS</h2>
+ <p class="lead">Explore our curated collection of traditional attire for the groom, best man, and groomsmen. Each rental set comes complete with sandals, traditional accessories, and a ceremonial stick.</p>
+ <p class="lead">To request a reservation, simply select your preferred sets, quantities, and event date. All rental requests are subject to availability. Once your reservation is approved, you will receive a confirmation email with a secure payment link. No payment is required at the time of submission.</p>
+ <p class="summary"><b>Please note:</b> all pricing is not inclusive of shipping. Shipping is determined by weight and distance.</p>
  <form id="f-rental">
   <div id="rental-items"></div>
   <div class="rextra">
@@ -115,6 +117,7 @@
     <label for="r-name">Full name</label><input id="r-name" required autocomplete="name">
     <label for="r-email">Email</label><input id="r-email" type="email" required autocomplete="email">
     <label for="r-phone">Phone (optional)</label><input id="r-phone" type="tel" autocomplete="tel">
+    <label for="r-address">Shipping address (full address)</label><textarea id="r-address" rows="3" required autocomplete="street-address" placeholder="Street, apartment, city, state, ZIP, country"></textarea>
     <label for="r-notes">Anything I should know? (optional)</label><textarea id="r-notes" rows="2"></textarea>
     <div class="summary" id="s-rental" aria-live="polite">Choose your outfits and amounts to begin.</div>
     <button class="btn" type="submit">Place rental order</button>
@@ -125,7 +128,7 @@
 </div></section>
 
 <section class="panel" id="portfolio"><div class="wrap">
- <h2>Portfolio</h2>
+ <h2>EtherealSights</h2>
  <p class="lead">A look back at the brides, grooms and wedding parties I have had the joy of dressing.</p>
  <div class="gal" id="gal"></div>
  <div class="revwrap" id="reviews">
@@ -177,7 +180,7 @@
 
 <footer><div class="wrap">
  <span class="logo">Ethereal Designs</span>
- <p>Your colors. Your vision. Your culture. Your moment.</p>
+ <p>Your colors. Your vision. Your moment — Ethereally designed.</p>
  <p class="social"><a class="icon-btn small" id="ig2" href="#" target="_blank" rel="noopener" aria-label="Instagram: ethereal._designs_" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ig"/></svg></a><a class="icon-btn small" id="tt2" href="#" target="_blank" rel="noopener" aria-label="TikTok: ethereal._designs_" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tt"/></svg></a></p>
  <p class="hashtag">#ethereallydesigned</p>
 </div></footer>
@@ -185,5 +188,6 @@
 
 <script src="js/script.js"></script>
 <script src="js/videos.js"></script>
+<script src="js/updates.js"></script>
 </body>
 </html>

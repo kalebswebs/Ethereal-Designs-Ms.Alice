@@ -106,11 +106,11 @@ async function open_(c){conn=c;say("Loading…");
 // ---- lists
 const inPlace=()=>place==="portfolio"?data.portfolio:data.products.filter(p=>p.cat===place);
 const label=(p,i)=>p.name||p.caption||(p.video?"Video ":"Photo ")+(i+1);
-const placeName=()=>place==="portfolio"?"Portfolio":data.cats.find(c=>c.id===place).name;
+const placeName=()=>place==="portfolio"?"EtherealSights":data.cats.find(c=>c.id===place).name;
 const field=(k,t,v,type="text")=>`<label>${t}<input data-k="${k}" type="${type}" value="${esc(v)}"></label>`;
 const check=(k,t,on)=>`<label><input type="checkbox" data-k="${k}"${on?" checked":""}>${t}</label>`;
 function draw(){
- const opts=[["portfolio","Portfolio"],...data.cats.map(c=>[c.id,c.name])].map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join("");
+ const opts=[["portfolio","EtherealSights"],...data.cats.map(c=>[c.id,c.name])].map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join("");
  ["#to","#from"].forEach(s=>{$(s).innerHTML=opts;$(s).value=place});
  const list=inPlace();
  $("#what").innerHTML=list.map((p,i)=>`<option value="${i}">${i+1}. ${esc(label(p,i))}</option>`).join("")||"<option value=''>nothing yet</option>";
@@ -120,16 +120,23 @@ function draw(){
   return `<div class="it" data-i="${i}">${p.video?`<video controls playsinline preload="metadata" src="${src}"></video>`:`<img src="${src}" alt="">`}<div><b>${i+1}. ${esc(label(p,i))}</b>`+
   (place==="portfolio"?field("caption","Caption (optional)",p.caption)+(p.video?"":check("feature","Also show on the Home page",p.feature))
   :field("name",p.video?"Name (optional)":"Name",p.name)+field("price",p.video?"Price in $ (leave empty to only show the video)":"Price in $",p.price,"number")+field("qty","How many do you have?",p.qty,"number")+
-   `<details><summary>More options</summary><label>Details, one per line<textarea data-k="details">${esc((p.details||[]).join("\n"))}</textarea></label>${field("payLink","Payment link",p.payLink)}</details>`+check("show","Show on website",!p.off))+`</div></div>`}).join("")}
+   `<label>Description<textarea data-k="details" rows="3">${esc((p.details||[]).join("\n"))}</textarea></label>`+field("payLink","Payment link (needed for Buy now)",p.payLink)+`<label>Collection<select data-k="cat">${data.cats.map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label><label>Change photo<input data-k="photo" type="file" accept="image/*"></label>`+check("show","Show on website",!p.off))+`<div class="btns"><button type="button" class="btn ghost dark" data-move="-1">Move up</button><button type="button" class="btn ghost dark" data-move="1">Move down</button></div>`+`</div></div>`}).join("")}
 $("#to").onchange=$("#from").onchange=e=>{place=e.target.value;draw()};
 $("#add").onclick=()=>$("#files").click();
 $("#remove").onclick=()=>{const i=+$("#what").value,p=inPlace()[i];if(!p||!confirm(`Remove ${label(p,i)} from ${placeName()}?`))return;
  const all=place==="portfolio"?data.portfolio:data.products;all.splice(all.indexOf(p),1);pending.delete(p);dirty=true;draw();say("Removed. Press Publish to update your website.")};
-$("#list").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const p=inPlace()[e.target.closest(".it").dataset.i],v=e.target.value;dirty=true;
+$("#list").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="photo"||k==="cat")return;const p=inPlace()[e.target.closest(".it").dataset.i],v=e.target.value;dirty=true;
  if(k==="feature")p.feature=e.target.checked;else if(k==="show")p.off=!e.target.checked;
  else if(k==="details")p.details=v.split("\n").filter(Boolean);
  else p[k]=(k==="price"||k==="qty")&&v!==""?+v:v});
 
+$("#list").addEventListener("change",async e=>{const k=e.target.dataset.k;if(k!=="photo"&&k!=="cat")return;
+ const p=inPlace()[e.target.closest(".it").dataset.i];
+ if(k==="cat")p.cat=e.target.value;
+ else{const f=e.target.files[0];if(!f)return;try{const blob=await shrink(f),path=`images/shop/${Date.now().toString(36)}.jpg`;delete p.video;p.image=path;pending.set(p,{blob,path,url:URL.createObjectURL(blob)})}catch(x){return say("That photo could not be read.")}}
+ dirty=true;draw()});
+$("#list").addEventListener("click",e=>{const d=+e.target.dataset.move;if(!d)return;const list=inPlace(),i=+e.target.closest(".it").dataset.i,o=list[i+d];if(!o)return;
+ const all=place==="portfolio"?data.portfolio:data.products,a=all.indexOf(list[i]),b=all.indexOf(o);[all[a],all[b]]=[all[b],all[a]];dirty=true;draw()});
 async function shrink(f){const bm=await createImageBitmap(f,{imageOrientation:"from-image"}),s=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
  c.width=bm.width*s;c.height=bm.height*s;c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.85))}
 $("#files").onchange=async e=>{const skipped=[];let n=0;say("Preparing…");
