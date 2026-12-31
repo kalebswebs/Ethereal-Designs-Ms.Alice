@@ -11,3 +11,6 @@ body:has(#home.on) footer{display:none}
  .stage::before{background:linear-gradient(180deg,rgba(18,13,10,0) 45%,rgba(18,13,10,.95) 80%)}
  .stage .hero-logo{display:none}
 }
+.gal{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.gal figure{margin:0}
+.gal img,.gal video{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 35%}

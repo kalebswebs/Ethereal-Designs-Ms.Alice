@@ -1,5 +1,36 @@
 {
-  "products": [],
+  "products": [
+    {
+      "cat": "bridal",
+      "name": "Sample bridal set",
+      "price": 350,
+      "qty": 1,
+      "pos": "center top",
+      "image": "images/shop/champagne-gold-set.jpg",
+      "details": [],
+      "payLink": ""
+    },
+    {
+      "cat": "guest",
+      "name": "Sample guest set",
+      "price": 120,
+      "qty": 1,
+      "pos": "center top",
+      "image": "images/shop/white-gold-set.jpg",
+      "details": [],
+      "payLink": ""
+    },
+    {
+      "cat": "men",
+      "name": "Sample men's set",
+      "price": 150,
+      "qty": 1,
+      "pos": "center top",
+      "image": "images/shop/royal-blue-set.jpg",
+      "details": [],
+      "payLink": ""
+    }
+  ],
   "portfolio": [
     {
       "image": "images/shop/home-gold.jpg",
@@ -27,6 +58,18 @@
     },
     {
       "image": "images/portfolio/sight-6.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/shop/champagne-gold-set.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/shop/white-gold-set.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/shop/royal-blue-set.jpg",
       "caption": ""
     }
   ]
