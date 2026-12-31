@@ -6,7 +6,7 @@ const CONFIG = {
   video: "",                                // your own video: "videos/intro.mp4" (blank = no video section)
   videoPoster: "",                          // optional cover image for the video
   youtubeId: "",                            // OR a YouTube video ID (use this for big videos)
-  founderPhoto: "",                         // optional: "images/alice.jpg" (blank = shows the logo on the About page)
+  founderPhoto: "images/alice.jpg",                         // optional: "images/alice.jpg" (blank = shows the logo on the About page)
   formEndpoint: "",                         // Formspree URL (https://formspree.io/f/xxxx). Blank = opens an email instead. Rental orders and reviews arrive here.
   consultPayLink: "",                       // Stripe/Square payment link for the $50 consultation
   reviewLink: "",                           // optional: your Google reviews link (shows a "Review us on Google" button)
