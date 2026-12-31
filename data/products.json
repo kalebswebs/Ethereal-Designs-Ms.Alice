@@ -1,0 +1,33 @@
+{
+  "products": [],
+  "portfolio": [
+    {
+      "image": "images/shop/home-gold.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/portfolio/sight-1.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/portfolio/sight-2.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/portfolio/sight-3.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/portfolio/sight-4.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/portfolio/sight-5.jpg",
+      "caption": ""
+    },
+    {
+      "image": "images/portfolio/sight-6.jpg",
+      "caption": ""
+    }
+  ]
+}

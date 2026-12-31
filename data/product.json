@@ -1,96 +1,27 @@
 {
   "cats": [
-    {
-      "id": "bridal",
-      "name": "Bridal Collection",
-      "image": ""
-    },
-    {
-      "id": "guest",
-      "name": "Bridesmaids / Guest",
-      "image": ""
-    },
-    {
-      "id": "men",
-      "name": "Men's Traditional Wear",
-      "image": ""
-    },
-    {
-      "id": "acc",
-      "name": "Accessories",
-      "image": ""
-    }
+    {"id": "bridal", "name": "Bridal Collection", "image": ""},
+    {"id": "guest", "name": "Bridesmaids / Guest", "image": ""},
+    {"id": "men", "name": "Men's Traditional Wear", "image": ""},
+    {"id": "acc", "name": "Accessories", "image": ""}
   ],
   "products": [],
   "portfolio": [
-    {
-      "image": "images/portfolio/sight-1.jpg",
-      "caption": ""
-    },
-    {
-      "image": "images/portfolio/sight-2.jpg",
-      "caption": ""
-    },
-    {
-      "image": "images/portfolio/sight-3.jpg",
-      "caption": ""
-    },
-    {
-      "image": "images/portfolio/sight-4.jpg",
-      "caption": ""
-    },
-    {
-      "image": "images/portfolio/sight-5.jpg",
-      "caption": ""
-    },
-    {
-      "image": "images/portfolio/sight-6.jpg",
-      "caption": ""
-    },
-    {
-      "image": "images/shop/white-gold-set.jpg",
-      "caption": "",
-      "feature": true
-    },
-    {
-      "image": "images/shop/champagne-gold-set.jpg",
-      "caption": "",
-      "feature": true
-    },
-    {
-      "image": "images/shop/royal-blue-set.jpg",
-      "caption": "",
-      "feature": true
-    },
-    {
-      "video": "videos/rent/burundian-black-white.mp4",
-      "caption": "Black and white Burundian set",
-      "feature": false
-    },
-    {
-      "video": "videos/rent/rwandan-black-white.mp4",
-      "caption": "Black and white Rwandan set",
-      "feature": false
-    },
-    {
-      "video": "videos/rent/rwandan-green-white-groom.mp4",
-      "caption": "Green and white Rwandan groom set",
-      "feature": false
-    },
-    {
-      "video": "videos/rent/rwandan-green-white-groomsmen.mp4",
-      "caption": "Green and white Rwandan groomsmen set",
-      "feature": false
-    },
-    {
-      "video": "videos/rent/rwandan-champagne-brown-groom.mp4",
-      "caption": "Champagne and brown Rwandan groom set",
-      "feature": false
-    },
-    {
-      "video": "videos/rent/rwandan-champagne-brown-groomsmen.mp4",
-      "caption": "Champagne and brown Rwandan groomsmen set",
-      "feature": false
-    }
+    {"image": "images/shop/home-gold.jpg", "caption": ""},
+    {"image": "images/portfolio/sight-1.jpg", "caption": ""},
+    {"image": "images/portfolio/sight-2.jpg", "caption": ""},
+    {"image": "images/portfolio/sight-3.jpg", "caption": ""},
+    {"image": "images/portfolio/sight-4.jpg", "caption": ""},
+    {"image": "images/portfolio/sight-5.jpg", "caption": ""},
+    {"image": "images/portfolio/sight-6.jpg", "caption": ""},
+    {"image": "images/shop/white-gold-set.jpg", "caption": ""},
+    {"image": "images/shop/champagne-gold-set.jpg", "caption": ""},
+    {"image": "images/shop/royal-blue-set.jpg", "caption": ""},
+    {"video": "videos/rent/burundian-black-white.mp4", "caption": "Black and white Burundian set"},
+    {"video": "videos/rent/rwandan-black-white.mp4", "caption": "Black and white Rwandan set"},
+    {"video": "videos/rent/rwandan-green-white-groom.mp4", "caption": "Green and white Rwandan groom set"},
+    {"video": "videos/rent/rwandan-green-white-groomsmen.mp4", "caption": "Green and white Rwandan groomsmen set"},
+    {"video": "videos/rent/rwandan-champagne-brown-groom.mp4", "caption": "Champagne and brown Rwandan groom set"},
+    {"video": "videos/rent/rwandan-champagne-brown-groomsmen.mp4", "caption": "Champagne and brown Rwandan groomsmen set"}
   ]
 }

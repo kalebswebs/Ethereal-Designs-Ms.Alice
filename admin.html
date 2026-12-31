@@ -28,17 +28,30 @@
  <form id="login" hidden>
   <h1>Enter your password</h1>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
-  <div class="btns" style="margin-top:16px"><button class="btn">Open back office</button><button class="btn ghost dark" type="button" id="reset">Set up again</button></div>
+  <div class="btns" style="margin-top:16px"><button class="btn">Open back office</button><button class="btn ghost dark" type="button" id="reset">Forgot password</button></div>
  </form>
+
+ <form id="own" hidden>
+  <h1>Create your password</h1>
+  <label for="pw1">New password (12 characters or more)</label><input id="pw1" type="password" minlength="12" autocomplete="new-password" required>
+  <label for="pw2">Type it again</label><input id="pw2" type="password" autocomplete="new-password" required>
+  <div class="btns" style="margin-top:16px"><button class="btn">Save password</button></div>
+ </form>
+
+ <div id="nolink" hidden>
+  <h1>Welcome</h1>
+  <p>Open the setup link you were sent to get started.</p>
+  <button class="btn ghost dark" type="button" id="builder">I built this website</button>
+ </div>
 
  <form id="setup" hidden>
   <h1>First-time setup</h1>
-  <p class="note">For whoever built the website. You only do this once.</p>
+  <p class="note">For whoever built the website.</p>
   <label for="owner">GitHub username</label><input id="owner" required>
   <label for="repo">Repository name</label><input id="repo" required>
   <label for="branch">Branch</label><input id="branch" value="main" required>
-  <label for="token">GitHub token (fine-grained, this repository only, Contents: read and write)</label><input id="token" type="password" required>
-  <label for="newpw">Choose a password (12 characters or more)</label><input id="newpw" type="password" minlength="12" autocomplete="new-password" required>
+  <label for="token">GitHub token (this repository only, Contents: read and write)</label><input id="token" type="password" required>
+  <label for="newpw">Choose a temporary password (12 characters or more)</label><input id="newpw" type="password" minlength="12" autocomplete="new-password" required>
   <div class="btns" style="margin-top:16px"><button class="btn">Save and open</button></div>
  </form>
 
@@ -50,7 +63,7 @@
   <input id="files" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
   <h2 id="title" style="font-size:32px;margin-top:28px"></h2>
   <div id="list"></div>
-  <div class="btns" style="margin-top:30px"><button class="btn ghost dark" type="button" id="share">Copy setup link for another device</button></div>
+  <div class="btns" style="margin-top:30px"><button class="btn ghost dark" type="button" id="share">Copy setup link for another device</button><button class="btn ghost dark" type="button" id="change">Change password</button></div>
   <input id="link" readonly hidden aria-label="Setup link">
  </section>
 </main>
@@ -62,30 +75,41 @@ const say=t=>$("#msg").textContent=t;
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const to64=u=>{let s="";new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
 const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let conn,data,place="portfolio",dirty=false,busy=false;
-const pending=new Map(); // item -> {blob,path,url}
+let conn,data,unlocked,place="portfolio",dirty=false,busy=false;
+const pending=new Map();
 
-// ---- password: the GitHub token is stored only in encrypted form
+// ---- passwords: the GitHub token is stored only in encrypted form
 async function key(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const stored=()=>localStorage.getItem(KEY);
-function screen(){$("#login").hidden=!stored();$("#setup").hidden=!!stored()}
-localStorage.removeItem("ethereal-admin"); // old unprotected copy of the token
+async function lockWith(pw,{token,...c}){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const secret=await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(pw,salt),new TextEncoder().encode(token));
+ localStorage.setItem(KEY,JSON.stringify({...c,salt:to64(salt),iv:to64(iv),secret:to64(secret)}))}
+function screen(){const s=stored();$("#login").hidden=!s;$("#setup").hidden=$("#own").hidden=true;$("#nolink").hidden=!!s;
+ if(s)$("#login h1").textContent=JSON.parse(s).temp?"Enter your temporary password":"Enter your password"}
+function askNew(c){unlocked=c;$("#login").hidden=$("#app").hidden=$("#pub").hidden=true;$("#own").hidden=false;say("")}
+localStorage.removeItem("ethereal-admin");
 if(location.hash.startsWith("#setup=")){try{const t=atob(location.hash.slice(7));if(JSON.parse(t).secret)localStorage.setItem(KEY,t)}catch(e){}history.replaceState(null,"",location.pathname)}
 screen();
+$("#builder").onclick=()=>{$("#nolink").hidden=true;$("#setup").hidden=false};
 $("#setup").onsubmit=async e=>{e.preventDefault();
- const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
- const c={owner:$("#owner").value.trim(),repo:$("#repo").value.trim(),branch:$("#branch").value.trim()};
- const secret=await crypto.subtle.encrypt({name:"AES-GCM",iv},await key($("#newpw").value,salt),new TextEncoder().encode($("#token").value.trim()));
- localStorage.setItem(KEY,JSON.stringify({...c,salt:to64(salt),iv:to64(iv),secret:to64(secret)}));
- open_({...c,token:$("#token").value.trim()});e.target.reset()};
+ const c={owner:$("#owner").value.trim(),repo:$("#repo").value.trim(),branch:$("#branch").value.trim(),token:$("#token").value.trim()};
+ await lockWith($("#newpw").value,c);e.target.reset();open_(c)};
 $("#login").onsubmit=async e=>{e.preventDefault();say("Checking…");
  try{const s=JSON.parse(stored()),t=await crypto.subtle.decrypt({name:"AES-GCM",iv:from64(s.iv)},await key($("#pw").value,from64(s.salt)),from64(s.secret));
-  $("#pw").value="";open_({owner:s.owner,repo:s.repo,branch:s.branch,token:new TextDecoder().decode(t)})}
+  const c={owner:s.owner,repo:s.repo,branch:s.branch,token:new TextDecoder().decode(t)};
+  $("#pw").value="";s.temp?askNew(c):open_(c)}
  catch(x){say("That password is not right. Try again.")}};
-$("#reset").onclick=()=>{if(confirm("Set up again? You will need the GitHub token.")){localStorage.removeItem(KEY);screen()}};
+$("#own").onsubmit=async e=>{e.preventDefault();
+ if($("#pw1").value!==$("#pw2").value)return say("The two passwords do not match.");
+ await lockWith($("#pw1").value,unlocked);e.target.reset();$("#own").hidden=true;
+ if(data){$("#app").hidden=$("#pub").hidden=false;say("Password changed.")}else open_(unlocked)};
+$("#change").onclick=()=>askNew(conn);
+$("#reset").onclick=()=>{if(confirm("Forgot your password? You will need a new setup link.")){localStorage.removeItem(KEY);screen()}};
 $("#lock").onclick=()=>location.reload();
-$("#share").onclick=async()=>{const u=location.origin+location.pathname+"#setup="+btoa(stored());$("#link").value=u;$("#link").hidden=false;$("#link").select();
+$("#share").onclick=async()=>{const u=location.origin+location.pathname+"#setup="+btoa(JSON.stringify({...JSON.parse(stored()),temp:true}));
+ $("#link").value=u;$("#link").hidden=false;$("#link").select();
  try{await navigator.clipboard.writeText(u);say("Link copied. Send the password separately.")}catch(e){say("Copy the link above.")}};
 
 // ---- GitHub
@@ -99,9 +123,9 @@ async function open_(c){conn=c;say("Loading…");
   data=r.ok?await r.json():{};
   data.cats=data.cats?.length?data.cats:[{id:"bridal",name:"Bridal Collection"},{id:"guest",name:"Bridesmaids / Guest"},{id:"men",name:"Men's Traditional Wear"},{id:"acc",name:"Accessories"}];
   data.products=data.products||[];
-  data.portfolio=data.portfolio||["white-gold-set","champagne-gold-set","royal-blue-set"].map(n=>({image:`images/shop/${n}.jpg`,caption:"",feature:true}));
+  data.portfolio=data.portfolio||[];
   $("#login").hidden=$("#setup").hidden=true;$("#app").hidden=$("#lock").hidden=$("#pub").hidden=false;say("");draw()}
- catch(x){screen();say("Could not connect. Check your internet, or press Set up again (the token may have expired).")}}
+ catch(x){screen();say("Could not connect. Check your internet, or ask for a new setup link.")}}
 
 // ---- lists
 const inPlace=()=>place==="portfolio"?data.portfolio:data.products.filter(p=>p.cat===place);
@@ -118,18 +142,18 @@ function draw(){
  $("#title").textContent=`In ${placeName()} now (${list.length})`;
  $("#list").innerHTML=list.map((p,i)=>{const src=esc(pending.get(p)?.url||p.video||p.image);
   return `<div class="it" data-i="${i}">${p.video?`<video controls playsinline preload="metadata" src="${src}"></video>`:`<img src="${src}" alt="">`}<div><b>${i+1}. ${esc(label(p,i))}</b>`+
-  (place==="portfolio"?field("caption","Caption (optional)",p.caption)+(p.video?"":check("feature","Also show on the Home page",p.feature))
+  (place==="portfolio"?field("caption","Caption (optional)",p.caption)
   :field("name",p.video?"Name (optional)":"Name",p.name)+field("price",p.video?"Price in $ (leave empty to only show the video)":"Price in $",p.price,"number")+field("qty","How many do you have?",p.qty,"number")+
-   `<label>Description<textarea data-k="details" rows="3">${esc((p.details||[]).join("\n"))}</textarea></label>`+field("payLink","Payment link (needed for Buy now)",p.payLink)+`<label>Collection<select data-k="cat">${data.cats.map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label><label>Change photo<input data-k="photo" type="file" accept="image/*"></label>`+check("show","Show on website",!p.off))+`<div class="btns"><button type="button" class="btn ghost dark" data-move="-1">Move up</button><button type="button" class="btn ghost dark" data-move="1">Move down</button></div>`+`</div></div>`}).join("")}
+   `<label>Description<textarea data-k="details" rows="3">${esc((p.details||[]).join("\n"))}</textarea></label>`+field("payLink","Payment link (needed for Buy now)",p.payLink)+`<label>Collection<select data-k="cat">${data.cats.map(c=>`<option value="${esc(c.id)}"${c.id===p.cat?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label><label>Change photo<input data-k="photo" type="file" accept="image/*"></label>`+check("show","Show on website",!p.off))+
+  `<div class="btns"><button type="button" class="btn ghost dark" data-move="-1">Move up</button><button type="button" class="btn ghost dark" data-move="1">Move down</button></div></div></div>`}).join("")}
 $("#to").onchange=$("#from").onchange=e=>{place=e.target.value;draw()};
 $("#add").onclick=()=>$("#files").click();
 $("#remove").onclick=()=>{const i=+$("#what").value,p=inPlace()[i];if(!p||!confirm(`Remove ${label(p,i)} from ${placeName()}?`))return;
  const all=place==="portfolio"?data.portfolio:data.products;all.splice(all.indexOf(p),1);pending.delete(p);dirty=true;draw();say("Removed. Press Publish to update your website.")};
 $("#list").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k||k==="photo"||k==="cat")return;const p=inPlace()[e.target.closest(".it").dataset.i],v=e.target.value;dirty=true;
- if(k==="feature")p.feature=e.target.checked;else if(k==="show")p.off=!e.target.checked;
+ if(k==="show")p.off=!e.target.checked;
  else if(k==="details")p.details=v.split("\n").filter(Boolean);
  else p[k]=(k==="price"||k==="qty")&&v!==""?+v:v});
-
 $("#list").addEventListener("change",async e=>{const k=e.target.dataset.k;if(k!=="photo"&&k!=="cat")return;
  const p=inPlace()[e.target.closest(".it").dataset.i];
  if(k==="cat")p.cat=e.target.value;
@@ -144,7 +168,7 @@ $("#files").onchange=async e=>{const skipped=[];let n=0;say("Preparing…");
   try{if(video&&f.size>25e6){skipped.push(f.name+" is over 25 MB");continue}
    const blob=video?f:await shrink(f),ext=video?({"video/webm":"webm","video/quicktime":"mov"}[f.type]||"mp4"):"jpg";
    const path=`${video?"videos":"images"}/${place==="portfolio"?"portfolio":"shop"}/${Date.now().toString(36)}-${n}.${ext}`;
-   const item=place==="portfolio"?{caption:"",feature:false}:{cat:place,name:"",price:"",qty:1,pos:"center",details:[],payLink:""};
+   const item=place==="portfolio"?{caption:""}:{cat:place,name:"",price:"",qty:1,pos:"center",details:[],payLink:""};
    item[video?"video":"image"]=path;pending.set(item,{blob,path,url:URL.createObjectURL(blob)});
    (place==="portfolio"?data.portfolio:data.products).push(item);n++;dirty=true}
   catch(x){skipped.push(f.name+" could not be read")}}
