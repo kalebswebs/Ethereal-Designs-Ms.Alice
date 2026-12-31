@@ -26,16 +26,16 @@
 <header><div class="wrap"><a class="brand" href="index.html"><span class="logo">Ethereal Designs</span></a><button class="btn ghost dark" id="lock" type="button" hidden>Lock</button></div></header>
 <main class="adm">
  <form id="login" hidden>
-  <h1>Enter your password</h1>
-  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
-  <div class="btns" style="margin-top:16px"><button class="btn">Open back office</button><button class="btn ghost dark" type="button" id="reset">Forgot password</button></div>
+  <h1>Enter your code</h1>
+  <label for="pw">Code</label><input id="pw" type="password" autocomplete="current-password" required>
+  <div class="btns" style="margin-top:16px"><button class="btn">Open back office</button><button class="btn ghost dark" type="button" id="reset">Forgot code</button></div>
  </form>
 
  <form id="own" hidden>
-  <h1>Create your password</h1>
-  <label for="pw1">New password (12 characters or more)</label><input id="pw1" type="password" minlength="12" autocomplete="new-password" required>
+  <h1>Create your code</h1>
+  <label for="pw1">New code (8 characters or more)</label><input id="pw1" type="password" minlength="8" autocomplete="new-password" required>
   <label for="pw2">Type it again</label><input id="pw2" type="password" autocomplete="new-password" required>
-  <div class="btns" style="margin-top:16px"><button class="btn">Save password</button></div>
+  <div class="btns" style="margin-top:16px"><button class="btn">Save code</button></div>
  </form>
 
  <div id="nolink" hidden>
@@ -51,7 +51,7 @@
   <label for="repo">Repository name</label><input id="repo" required>
   <label for="branch">Branch</label><input id="branch" value="main" required>
   <label for="token">GitHub token (this repository only, Contents: read and write)</label><input id="token" type="password" required>
-  <label for="newpw">Choose a temporary password (12 characters or more)</label><input id="newpw" type="password" minlength="12" autocomplete="new-password" required>
+  <label for="newpw">Choose a code (8 characters or more)</label><input id="newpw" type="password" minlength="8" autocomplete="new-password" required>
   <div class="btns" style="margin-top:16px"><button class="btn">Save and open</button></div>
  </form>
 
@@ -63,7 +63,7 @@
   <input id="files" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden>
   <h2 id="title" style="font-size:32px;margin-top:28px"></h2>
   <div id="list"></div>
-  <div class="btns" style="margin-top:30px"><button class="btn ghost dark" type="button" id="share">Copy setup link for another device</button><button class="btn ghost dark" type="button" id="change">Change password</button></div>
+  <div class="btns" style="margin-top:30px"><button class="btn ghost dark" type="button" id="share">Copy setup link for another device</button><button class="btn ghost dark" type="button" id="change">Change code</button></div>
   <input id="link" readonly hidden aria-label="Setup link">
  </section>
 </main>
@@ -87,7 +87,7 @@ async function lockWith(pw,{token,...c}){
  const secret=await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(pw,salt),new TextEncoder().encode(token));
  localStorage.setItem(KEY,JSON.stringify({...c,salt:to64(salt),iv:to64(iv),secret:to64(secret)}))}
 function screen(){const s=stored();$("#login").hidden=!s;$("#setup").hidden=$("#own").hidden=true;$("#nolink").hidden=!!s;
- if(s)$("#login h1").textContent=JSON.parse(s).temp?"Enter your temporary password":"Enter your password"}
+ if(s)$("#login h1").textContent=JSON.parse(s).temp?"Enter your code":"Enter your code"}
 function askNew(c){unlocked=c;$("#login").hidden=$("#app").hidden=$("#pub").hidden=true;$("#own").hidden=false;say("")}
 localStorage.removeItem("ethereal-admin");
 if(location.hash.startsWith("#setup=")){try{const t=atob(location.hash.slice(7));if(JSON.parse(t).secret)localStorage.setItem(KEY,t)}catch(e){}history.replaceState(null,"",location.pathname)}
@@ -99,18 +99,18 @@ $("#setup").onsubmit=async e=>{e.preventDefault();
 $("#login").onsubmit=async e=>{e.preventDefault();say("Checking…");
  try{const s=JSON.parse(stored()),t=await crypto.subtle.decrypt({name:"AES-GCM",iv:from64(s.iv)},await key($("#pw").value,from64(s.salt)),from64(s.secret));
   const c={owner:s.owner,repo:s.repo,branch:s.branch,token:new TextDecoder().decode(t)};
-  $("#pw").value="";s.temp?askNew(c):open_(c)}
- catch(x){say("That password is not right. Try again.")}};
+  $("#pw").value="";open_(c)}
+ catch(x){say("That code is not right. Try again.")}};
 $("#own").onsubmit=async e=>{e.preventDefault();
- if($("#pw1").value!==$("#pw2").value)return say("The two passwords do not match.");
+ if($("#pw1").value!==$("#pw2").value)return say("The two codes do not match.");
  await lockWith($("#pw1").value,unlocked);e.target.reset();$("#own").hidden=true;
- if(data){$("#app").hidden=$("#pub").hidden=false;say("Password changed.")}else open_(unlocked)};
+ if(data){$("#app").hidden=$("#pub").hidden=false;say("Code changed.")}else open_(unlocked)};
 $("#change").onclick=()=>askNew(conn);
-$("#reset").onclick=()=>{if(confirm("Forgot your password? You will need a new setup link.")){localStorage.removeItem(KEY);screen()}};
+$("#reset").onclick=()=>{if(confirm("Forgot your code? You will need a new setup link.")){localStorage.removeItem(KEY);screen()}};
 $("#lock").onclick=()=>location.reload();
-$("#share").onclick=async()=>{const u=location.origin+location.pathname+"#setup="+btoa(JSON.stringify({...JSON.parse(stored()),temp:true}));
+$("#share").onclick=async()=>{const u=location.origin+location.pathname+"#setup="+btoa(JSON.stringify({...JSON.parse(stored())}));
  $("#link").value=u;$("#link").hidden=false;$("#link").select();
- try{await navigator.clipboard.writeText(u);say("Link copied. Send the password separately.")}catch(e){say("Copy the link above.")}};
+ try{await navigator.clipboard.writeText(u);say("Link copied. Send the code separately.")}catch(e){say("Copy the link above.")}};
 
 // ---- GitHub
 const api=(path,init={},type="application/vnd.github+json")=>fetch(`https://api.github.com/repos/${conn.owner}/${conn.repo}/contents/${path}`+(init.method?"":"?ref="+encodeURIComponent(conn.branch)),{cache:"no-store",...init,headers:{Authorization:"Bearer "+conn.token,Accept:type}});
